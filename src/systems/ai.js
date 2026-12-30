@@ -9,6 +9,23 @@ export function nearestPlayer(list, position, filter = () => true) {
   return best;
 }
 
+export function playerSeparationOffset(first, second, minDistance = .92, maxCorrection = .12, seed = 0) {
+  let dx = first.x - second.x;
+  let dz = first.z - second.z;
+  const distance = Math.hypot(dx, dz);
+  if (distance >= minDistance) return null;
+  if (distance < .001) {
+    const angle = seed * 2.399963229728653;
+    dx = Math.cos(angle);
+    dz = Math.sin(angle);
+  } else {
+    dx /= distance;
+    dz /= distance;
+  }
+  const correction = Math.min((minDistance - distance) * .5, maxCorrection);
+  return { x: dx * correction, z: dz * correction };
+}
+
 export const tactics = [
   { id: 'balanced', label: 'BALANCED' },
   { id: 'attack', label: 'ATTACK' },

@@ -17,8 +17,7 @@ export function followMatchCamera(camera, THREE, ball, selectedPlayer, dt, celeb
   } else if (mode === 'tactical') {
     desired = new THREE.Vector3(focus.x, 36, focus.z + 4);
   } else {
-    const offsetX = ball.position.x > 0 ? -12 : 12;
-    desired = new THREE.Vector3(focus.x + offsetX, 18 - attackZoom * 2, focus.z + 20);
+    desired = new THREE.Vector3(focus.x, 25 - attackZoom * 1.5, focus.z + 40);
   }
   camera.position.lerp(desired, 1 - Math.pow(.00035, dt));
   camera.lookAt(focus.x, celebrationTarget ? 1.2 : 0, focus.z);

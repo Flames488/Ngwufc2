@@ -16,41 +16,31 @@
 #power{position:fixed;right:18px;top:92px;width:125px;padding:9px;background:#07131edb;border:1px solid #ffffff2b;border-radius:10px;font-size:10px}#bar{height:7px;background:#263b3b;border-radius:10px;margin-top:6px;overflow:hidden}#fill{height:100%;width:0;background:linear-gradient(90deg,#72e5ff,#b7f36b)}
 #touchToggle{position:fixed;right:14px;top:76px;z-index:4;padding:9px 12px;border-radius:20px;background:#07131ee8;border:1px solid #ffffff70;color:#fff;font-size:10px;letter-spacing:.5px}
 
-#mobile{display:none;position:fixed;left:4.5%;bottom:9%;width:clamp(104px,16vh,142px);height:clamp(104px,16vh,142px);touch-action:none;user-select:none;z-index:3}
-#stickBase{position:absolute;inset:0;border:2px solid #ffffff55;border-radius:50%;background:radial-gradient(circle,#d9e8e733 0 28%,#101a1c66 30% 100%);box-shadow:inset 0 0 20px #0008,0 5px 18px #0006;touch-action:none}
-#stickKnob{position:absolute;left:50%;top:50%;width:48%;height:48%;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(145deg,#f7fbff,#aab7bf);border:2px solid #ffffffcc;box-shadow:0 3px 12px #0009;pointer-events:none}
+#mobile{display:none;position:fixed;left:16px;bottom:16px;width:clamp(104px,16vh,142px);height:clamp(104px,16vh,142px);touch-action:none;user-select:none;z-index:3}
+#stickBase{position:absolute;inset:0;border:1px solid #ffffff55;border-radius:50%;background:radial-gradient(circle,#d9e8e733 0 28%,#101a1c66 30% 100%);box-shadow:inset 0 0 20px #0008,0 5px 18px #0006;touch-action:none}
+#stickKnob{position:absolute;left:50%;top:50%;width:46%;height:46%;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(145deg,#f7fbff,#aab7bf);border:2px solid #ffffffcc;box-shadow:0 3px 12px #0009;pointer-events:none}
 .stickHint{display:none}
 #mobileActions{display:none;position:fixed;inset:0;pointer-events:none;touch-action:none;user-select:none;z-index:3}
-#mobileActions button{position:absolute;display:grid;place-items:center;padding:0;width:clamp(54px,10vh,76px);height:clamp(54px,10vh,76px);border-radius:50%;color:#fff;background:radial-gradient(circle at 35% 25%,#45515b,#101820 70%);border:3px solid #ffffff55;box-shadow:0 4px 12px #0008,inset 0 0 0 3px #0007;font-size:clamp(9px,1.8vh,13px);font-weight:900;letter-spacing:.3px;touch-action:none;pointer-events:auto;text-shadow:0 1px 3px #000}
-#mobileActions .shoot{right:6%;bottom:39%;width:clamp(66px,12vh,88px);height:clamp(66px,12vh,88px);border-color:#d68c36;background:radial-gradient(circle at 35% 25%,#55402a,#17120d 72%);box-shadow:0 0 0 4px #e69b2d33,0 4px 14px #0009}
-#mobileActions .through{right:19%;bottom:25%;border-color:#d7bd42;background:radial-gradient(circle at 35% 25%,#4b4828,#15170e 72%);box-shadow:0 0 0 4px #e5cb3530,0 4px 14px #0009}
-#mobileActions .pass{right:31%;bottom:7%;border-color:#299bc9;background:radial-gradient(circle at 35% 25%,#294b60,#101820 72%);box-shadow:0 0 0 4px #279bd033,0 4px 14px #0009}
-#mobileActions .sprint{right:6%;bottom:7%;width:clamp(74px,13vh,94px);height:clamp(74px,13vh,94px);border:4px solid #30b875;background:radial-gradient(circle at 35% 25%,#28533d,#101a14 72%);box-shadow:0 0 0 5px #20c77830,0 4px 14px #0009}
-#mobileActions .skill{right:19%;bottom:7%;border-color:#30b875;background:radial-gradient(circle at 35% 25%,#28533d,#101a14 72%)}
-#mobileActions .switch{right:6%;bottom:72%;width:clamp(40px,7vh,54px);height:clamp(40px,7vh,54px);font-size:9px;border-width:2px;background:radial-gradient(circle at 35% 25%,#465d70,#101820 72%)}
-#mobileActions .tackle{right:19%;bottom:51%;width:clamp(46px,8vh,60px);height:clamp(46px,8vh,60px);border-color:#568bd0;background:radial-gradient(circle at 35% 25%,#29476b,#101820 72%)}
+#mobileActions button{position:absolute;display:grid;place-items:center;padding:0;width:60px;height:60px;border-radius:50%;color:#fff;background:linear-gradient(145deg,#263744,#0c1720);border:2px solid #ffffff50;box-shadow:0 4px 12px #0008;font-size:10px;font-weight:900;letter-spacing:.2px;touch-action:none;pointer-events:auto;text-shadow:0 1px 3px #000}
+#mobileActions .shoot{width:66px;height:66px;border-color:#d68c36;background:linear-gradient(145deg,#49331d,#17120d);box-shadow:0 0 0 2px #e69b2d22,0 4px 12px #0009}
+#mobileActions .through{border-color:#b9a540;background:linear-gradient(145deg,#403b20,#15170e)}
+#mobileActions .pass{border-color:#299bc9;background:linear-gradient(145deg,#23465a,#101820)}
+#mobileActions .sprint{width:66px;height:66px;border-color:#30b875;background:linear-gradient(145deg,#28533d,#101a14)}
+#mobileActions .skill{border-color:#30b875;background:linear-gradient(145deg,#28533d,#101a14)}
+#mobileActions .switch{width:46px;height:46px;font-size:8px;border-color:#718697;background:linear-gradient(145deg,#344a5a,#101820)}
+#mobileActions .tackle{width:50px;height:50px;border-color:#568bd0;background:linear-gradient(145deg,#29476b,#101820)}
 #mobileActions button:active{transform:scale(.93);filter:brightness(1.3)}
 body.touch-hidden #mobile,body.touch-hidden #mobileActions{display:none!important}
 @media (pointer:coarse), (max-width:700px){
-  #mobile{display:block}
-  #mobileActions{display:block}
-  #touchToggle{display:none}
-  #bottom{display:none}
-  #hudleft{top:62px;left:8px;padding:5px 7px;font-size:8px;line-height:1.35;min-width:92px}
-  #power{top:62px;right:8px;width:82px;padding:5px;font-size:8px}
+ #mobile,#mobileActions{display:block}
+ #touchToggle,#bottom{display:none}
+ #top{top:7px;gap:6px;padding:6px 8px}
+ #hudleft{top:64px;left:10px;width:min(220px,calc(100vw - 24px));min-width:0;padding:8px 10px;font-size:9px;line-height:1.3}
+ #power{top:64px;right:10px;width:104px;padding:6px;font-size:8px}
+ .teams{grid-template-columns:1fr 1fr}
+ .panel{padding:20px}
 }
-@media (orientation:landscape){
-  #mobile{left:4%;bottom:9%;width:clamp(100px,17vh,138px);height:clamp(100px,17vh,138px)}
-  #mobileActions .shoot{right:5%;bottom:37%}
-  #mobileActions .through{right:18%;bottom:24%}
-  #mobileActions .pass{right:30%;bottom:7%}
-  #mobileActions .sprint{right:5%;bottom:6%}
-  #mobileActions .skill{right:18%;bottom:7%}
-  #mobileActions .switch{right:5%;bottom:72%}
-  #mobileActions .tackle{right:18%;bottom:50%}
-}
-@media(max-width:700px){#mobile,#mobileActions{display:block}#mobileActions{display:grid}#touchToggle{display:none}#bottom{display:none}#hudleft{top:58px;left:8px;padding:6px 8px;font-size:8px;line-height:1.45;min-width:100px}#power{top:58px;right:8px;width:86px;padding:6px;font-size:8px}}
-@media(max-width:700px){#top{top:7px;gap:8px;padding:8px 10px}.club{font-size:9px}#score{font-size:20px}#bottom{display:none}#hudleft{top:68px;left:8px;font-size:9px;min-width:110px}#power{top:68px;right:8px;width:100px}.teams{grid-template-columns:1fr 1fr}.panel{padding:20px}}
+@media(max-width:700px){#top{gap:8px;padding:8px 10px}.club{font-size:9px}#score{font-size:20px}}
 </style>
 <style>
 #top{gap:clamp(7px,1.4vw,17px);padding:9px 14px;max-width:calc(100vw - 16px)}
@@ -87,8 +77,14 @@ body:not(.match-active) #minimap{display:none}
 body.shootout-active #event{top:180px;font-size:19px}
 body.shootout-active #shootoutAim{display:block}
 #mobileActions button.active{transform:scale(.93);filter:brightness(1.3)}
+#mobileActions .header{border-color:#b7f36b;background:linear-gradient(145deg,#44552a,#12190f);box-shadow:0 0 0 2px #b7f36b20,0 4px 12px #0009}
 #staminaTrack{height:5px;margin:2px 0 4px;border-radius:5px;background:#344444;overflow:hidden}
 #staminaFill{width:100%;height:100%;background:linear-gradient(90deg,#46cc7f,#b7f36b);transition:width .12s linear}
+.menu-highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 4px}
+.menu-highlights span{display:grid;gap:3px;padding:12px;border:1px solid #ffffff22;border-radius:10px;background:linear-gradient(145deg,#ffffff0c,#ffffff04)}
+.menu-highlights b{font-size:15px;color:var(--lime);letter-spacing:.5px}
+.menu-highlights small{font-size:8px;font-weight:900;letter-spacing:1px;color:#aebfbb}
+.menu-foot{margin:20px 0 0;font-size:11px}
 @media(max-width:700px){
  #top{top:7px;gap:6px;padding:6px 8px}
  .score-team{gap:4px}.crest{width:24px;height:24px;font-size:11px}
@@ -104,28 +100,42 @@ body.shootout-active #shootoutAim{display:block}
 }
 @media(orientation:portrait) and (max-width:700px){#minimap{display:none}}
 @media(max-height:390px){#minimap{display:none}}
-@media (orientation:landscape) and (pointer:coarse){
- #mobileActions{inset:auto;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:280px;height:320px}
- #mobileActions .shoot{left:190px;right:auto;top:128px;bottom:auto}
- #mobileActions .through{left:95px;right:auto;top:165px;bottom:auto}
- #mobileActions .pass{left:0;right:auto;bottom:0}
- #mobileActions .skill{left:91px;right:auto;bottom:0}
- #mobileActions .sprint{left:183px;right:auto;bottom:0}
- #mobileActions .tackle{left:95px;right:auto;top:82px;bottom:auto}
- #mobileActions .switch{left:201px;right:auto;top:16px;bottom:auto}
+@media (pointer:coarse), (max-width:700px), (orientation:landscape) and (max-height:520px){
+ #mobile{display:block;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:clamp(92px,13vh,116px);height:clamp(92px,13vh,116px)}
+ #mobileActions{display:block;inset:auto;left:auto;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:252px;height:136px}
+ #touchToggle,#bottom{display:none}
+ #mobileActions .switch{left:0;top:0;right:auto;bottom:auto}
+ #mobileActions .tackle{left:52px;top:0;right:auto;bottom:auto}
+ #mobileActions .header{left:108px;top:0;right:auto;bottom:auto;width:50px;height:50px;font-size:8px}
+ #mobileActions .shoot{left:166px;top:0;right:auto;bottom:auto}
+ #mobileActions .pass{left:0;top:68px;right:auto;bottom:auto;width:58px;height:58px}
+ #mobileActions .through{left:62px;top:68px;right:auto;bottom:auto;width:58px;height:58px;font-size:8px}
+ #mobileActions .skill{left:124px;top:68px;right:auto;bottom:auto;width:58px;height:58px}
+ #mobileActions .sprint{left:186px;top:68px;right:auto;bottom:auto}
+ #mobileActions .header,#mobileActions .through{letter-spacing:0}
+ #hudleft{top:64px;left:10px;width:min(220px,calc(100vw - 24px));min-width:0;padding:8px 10px;font-size:9px;line-height:1.25}
+ #hudleft .hud-action{margin-top:4px;padding:5px 7px;font-size:8px}
+ #staminaTrack{margin:2px 0 3px}
+ #power{top:64px;right:10px;width:104px;padding:6px;font-size:8px}
+ #event{top:70px;max-width:82vw;font-size:clamp(12px,3vh,16px);line-height:1.2;letter-spacing:1px}
+ #shootoutAim{top:54px}
 }
-@media (orientation:portrait){
- #mobile{bottom:14%}
- #mobileActions{inset:auto;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:252px;height:286px}
- #mobileActions .shoot{left:164px;right:auto;top:96px;bottom:auto}
- #mobileActions .through{left:76px;right:auto;top:128px;bottom:auto}
- #mobileActions .pass{left:0;right:auto;bottom:0}
- #mobileActions .skill{left:78px;right:auto;bottom:0}
- #mobileActions .sprint{left:156px;right:auto;bottom:0}
- #mobileActions .tackle{left:82px;right:auto;top:68px;bottom:auto}
- #mobileActions .switch{left:178px;right:auto;top:10px;bottom:auto}
+@media(max-width:430px){
+ #mobile{width:min(110px,13vh);height:min(110px,13vh)}
+ #mobileActions{width:224px;height:124px}
+ #mobileActions .switch{width:40px;height:40px}
+ #mobileActions .tackle{left:46px;width:42px;height:42px}
+ #mobileActions .header{left:92px;width:42px;height:42px}
+ #mobileActions .shoot{left:138px;width:58px;height:58px}
+ #mobileActions .pass{top:62px;width:52px;height:52px}
+ #mobileActions .through{left:54px;top:62px;width:52px;height:52px}
+ #mobileActions .skill{left:108px;top:62px;width:52px;height:52px}
+ #mobileActions .sprint{left:162px;top:62px;width:62px;height:62px}
+ #hudleft{width:min(180px,calc(100vw - 128px))}
+ #power{width:84px}
 }
-@media (orientation:landscape) and (max-width:760px){#minimap{left:40%}}
+@media (orientation:portrait) and (max-width:700px){#minimap{display:none}}
+@media(max-height:390px){#minimap{display:none}}
 </style></head><body>
 <div id="game"></div>
 <div id="top" aria-label="Match scoreboard"><div class="score-team home"><span class="crest" id="homeBadge">N</span><span><span class="club home" id="homeName">NOVA</span><span id="homeCards" class="card-indicator"></span></span></div><span id="score" aria-live="polite">0 — 0</span><div class="score-team away"><span><span class="club away" id="awayName">VORTEX</span><span id="awayCards" class="card-indicator"></span></span><span class="crest" id="awayBadge">V</span></div><div class="match-clock"><span id="time">2:00</span><span id="half">1ST</span></div><button id="cameraButton" type="button" aria-label="Change camera view" title="Camera 1: Broadcast">CAM 1</button><button id="pauseButton" type="button" aria-label="Pause match" title="Pause match">Ⅱ</button></div>
@@ -135,7 +145,7 @@ body.shootout-active #shootoutAim{display:block}
 <div id="shootoutAim" aria-live="polite">AIM · A/D LEFT/RIGHT · W/S HIGH/LOW</div>
 <button id="shootoutFire" type="button">HOLD TO SHOOT</button>
 <canvas id="minimap" width="352" height="210" role="img" aria-label="Live player minimap. Tap a teammate to control them."></canvas>
-<div id="bottom"><b>WASD</b> Move · <b>SHIFT</b> Sprint · <b>E</b> Pass · <b>Q</b> Through · <b>HOLD SPACE</b> Charge / Release Shoot · <b>F</b> Skill · <b>C</b> Slide · <b>X</b> Support · <b>T</b> Tactic · <b>TAB</b> Nearest player · <b>CAM</b> View · <b>ESC</b> Pause</div>
+<div id="bottom"><b>WASD</b> Move · <b>SHIFT</b> Sprint · <b>E</b> Pass · <b>Q</b> Through · <b>HOLD SPACE</b> Charge / Release Shoot · <b>H</b> Header · <b>F</b> Skill · <b>C</b> Slide · <b>X</b> Support · <b>T</b> Tactic · <b>TAB</b> Nearest player · <b>CAM</b> View · <b>ESC</b> Pause</div>
 <button id="touchToggle" type="button" aria-pressed="true">TOUCH CONTROLS: ON</button>
 <div id="mobile"><div id="stickBase"><div id="stickKnob"></div></div><div class="stickHint">MOVE</div></div>
 <div id="mobileActions">
@@ -145,6 +155,7 @@ body.shootout-active #shootoutAim{display:block}
 <button data-key="shift" class="action sprint">SPRINT</button>
 <button data-key="f" class="action skill">SKILL</button>
 <button data-key="c" class="action tackle">TACKLE</button>
+<button data-key="h" class="action header" aria-label="Header the ball" title="Jump and head the ball (H)">HEADER</button>
 <button data-key="tab" class="action switch">SWITCH</button>
 </div>
 <div id="overlay"><div class="panel" id="panel"></div></div>

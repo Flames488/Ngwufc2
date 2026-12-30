@@ -17,6 +17,36 @@ export function createMatchStats() {
   };
 }
 
+export function classifyBallExit({ x, y, z, lastTouch = 0 }) {
+  if (Math.abs(x) > 34.5 && Math.abs(z) < 4.2 && y <= 2.35) {
+    return { kind: 'GOAL', side: x > 0 ? 0 : 1 };
+  }
+
+  const zSide = Math.sign(z || 1);
+  if (Math.abs(z) > 22.8 && Math.abs(x) < 34.5) {
+    return {
+      kind: 'THROW-IN',
+      side: 1 - lastTouch,
+      location: { x: Math.max(-32, Math.min(32, x)), zSide },
+    };
+  }
+
+  if (Math.abs(x) > 34.5) {
+    const endSign = Math.sign(x);
+    const defendingSide = endSign > 0 ? 1 : 0;
+    if (lastTouch === defendingSide) {
+      return {
+        kind: 'CORNER',
+        side: 1 - defendingSide,
+        location: { endX: endSign * 33, zSide },
+      };
+    }
+    return { kind: 'GOAL KICK', side: defendingSide };
+  }
+
+  return null;
+}
+
 export function judgeFoul({ fouls, yellowCards, serious = false, reckless = false }) {
   const nextFouls = fouls + 1;
   const card = serious ? 'red' : reckless || nextFouls === 2 || nextFouls >= 4 ? 'yellow' : null;
