@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>STRIKE 27 | Football</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--cyan:#57dcff;--lime:#b7f36b;--panel:#07131eeF}*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#07120e;color:#fff;font-family:Inter,Arial,sans-serif}#game{position:fixed;inset:0}canvas{display:block}
+#top{position:fixed;top:15px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:17px;padding:10px 18px;background:#07131ee8;border:1px solid #ffffff2b;border-radius:12px;box-shadow:0 8px 30px #0007;white-space:nowrap;backdrop-filter:blur(10px)}
+.club{font-size:12px;font-weight:900;letter-spacing:1.2px}.home{color:#63dcff}.away{color:#ff7c82}#score{font-size:25px;font-weight:1000;letter-spacing:3px;font-variant-numeric:tabular-nums}#time{font-weight:900;color:#f5e7ad;min-width:46px;text-align:center}
+#bottom{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#07131ee8;border:1px solid #ffffff26;padding:9px 14px;border-radius:10px;font-size:11px;color:#dce8e2;white-space:nowrap}
+#bottom b{color:white}#hudleft{position:fixed;left:16px;top:88px;padding:10px 12px;background:#07131edb;border:1px solid #ffffff22;border-radius:10px;font-size:11px;line-height:1.7;min-width:145px}
+#event{position:fixed;top:105px;left:50%;transform:translateX(-50%);font-size:27px;font-weight:1000;letter-spacing:2px;text-shadow:0 4px 18px #000;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(120deg,#06120ddd,#071c17e8);z-index:5}
+.panel{width:min(660px,94vw);max-height:92vh;overflow:auto;padding:30px;border-radius:20px;background:linear-gradient(145deg,#122a28f5,#08151cf5);border:1px solid #ffffff35;box-shadow:0 25px 100px #000b}
+.brand{font-size:12px;letter-spacing:5px;color:var(--cyan);font-weight:900}.panel h1{font-size:clamp(34px,7vw,58px);line-height:.95;letter-spacing:2px;margin:10px 0}.muted{color:#b8c9c4;line-height:1.5;font-size:14px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}button{cursor:pointer;border:0;border-radius:9px;padding:13px 19px;font-weight:900;letter-spacing:.7px;background:linear-gradient(120deg,#7de8ff,#39b9e7);color:#06151b}button.secondary{background:#ffffff12;border:1px solid #ffffff35;color:white}button:disabled{opacity:.4}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}.teamcard{padding:15px;border:1px solid #ffffff2b;border-radius:12px;background:#ffffff08;cursor:pointer;text-align:left}.teamcard.selected{border:2px solid var(--cyan);background:#48c7e51c}.badge{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:1000;color:#07121b;margin-bottom:8px}.teamcard strong{display:block}.teamcard small{color:#b9c8c2;line-height:1.5}
+#power{position:fixed;right:18px;top:92px;width:125px;padding:9px;background:#07131edb;border:1px solid #ffffff2b;border-radius:10px;font-size:10px}#bar{height:7px;background:#263b3b;border-radius:10px;margin-top:6px;overflow:hidden}#fill{height:100%;width:0;background:linear-gradient(90deg,#72e5ff,#b7f36b)}
+#touchToggle{position:fixed;right:14px;top:76px;z-index:4;padding:9px 12px;border-radius:20px;background:#07131ee8;border:1px solid #ffffff70;color:#fff;font-size:10px;letter-spacing:.5px}
+
+#mobile{display:none;position:fixed;left:4.5%;bottom:9%;width:clamp(104px,16vh,142px);height:clamp(104px,16vh,142px);touch-action:none;user-select:none;z-index:3}
+#stickBase{position:absolute;inset:0;border:2px solid #ffffff55;border-radius:50%;background:radial-gradient(circle,#d9e8e733 0 28%,#101a1c66 30% 100%);box-shadow:inset 0 0 20px #0008,0 5px 18px #0006;touch-action:none}
+#stickKnob{position:absolute;left:50%;top:50%;width:48%;height:48%;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(145deg,#f7fbff,#aab7bf);border:2px solid #ffffffcc;box-shadow:0 3px 12px #0009;pointer-events:none}
+.stickHint{display:none}
+#mobileActions{display:none;position:fixed;inset:0;pointer-events:none;touch-action:none;user-select:none;z-index:3}
+#mobileActions button{position:absolute;display:grid;place-items:center;padding:0;width:clamp(54px,10vh,76px);height:clamp(54px,10vh,76px);border-radius:50%;color:#fff;background:radial-gradient(circle at 35% 25%,#45515b,#101820 70%);border:3px solid #ffffff55;box-shadow:0 4px 12px #0008,inset 0 0 0 3px #0007;font-size:clamp(9px,1.8vh,13px);font-weight:900;letter-spacing:.3px;touch-action:none;pointer-events:auto;text-shadow:0 1px 3px #000}
+#mobileActions .shoot{right:6%;bottom:39%;width:clamp(66px,12vh,88px);height:clamp(66px,12vh,88px);border-color:#d68c36;background:radial-gradient(circle at 35% 25%,#55402a,#17120d 72%);box-shadow:0 0 0 4px #e69b2d33,0 4px 14px #0009}
+#mobileActions .through{right:19%;bottom:25%;border-color:#d7bd42;background:radial-gradient(circle at 35% 25%,#4b4828,#15170e 72%);box-shadow:0 0 0 4px #e5cb3530,0 4px 14px #0009}
+#mobileActions .pass{right:31%;bottom:7%;border-color:#299bc9;background:radial-gradient(circle at 35% 25%,#294b60,#101820 72%);box-shadow:0 0 0 4px #279bd033,0 4px 14px #0009}
+#mobileActions .sprint{right:6%;bottom:7%;width:clamp(74px,13vh,94px);height:clamp(74px,13vh,94px);border:4px solid #30b875;background:radial-gradient(circle at 35% 25%,#28533d,#101a14 72%);box-shadow:0 0 0 5px #20c77830,0 4px 14px #0009}
+#mobileActions .skill{right:19%;bottom:7%;border-color:#30b875;background:radial-gradient(circle at 35% 25%,#28533d,#101a14 72%)}
+#mobileActions .switch{right:6%;bottom:72%;width:clamp(40px,7vh,54px);height:clamp(40px,7vh,54px);font-size:9px;border-width:2px;background:radial-gradient(circle at 35% 25%,#465d70,#101820 72%)}
+#mobileActions .tackle{right:19%;bottom:51%;width:clamp(46px,8vh,60px);height:clamp(46px,8vh,60px);border-color:#568bd0;background:radial-gradient(circle at 35% 25%,#29476b,#101820 72%)}
+#mobileActions button:active{transform:scale(.93);filter:brightness(1.3)}
+body.touch-hidden #mobile,body.touch-hidden #mobileActions{display:none!important}
+@media (pointer:coarse), (max-width:700px){
+  #mobile{display:block}
+  #mobileActions{display:block}
+  #touchToggle{display:none}
+  #bottom{display:none}
+  #hudleft{top:62px;left:8px;padding:5px 7px;font-size:8px;line-height:1.35;min-width:92px}
+  #power{top:62px;right:8px;width:82px;padding:5px;font-size:8px}
+}
+@media (orientation:landscape){
+  #mobile{left:4%;bottom:9%;width:clamp(100px,17vh,138px);height:clamp(100px,17vh,138px)}
+  #mobileActions .shoot{right:5%;bottom:37%}
+  #mobileActions .through{right:18%;bottom:24%}
+  #mobileActions .pass{right:30%;bottom:7%}
+  #mobileActions .sprint{right:5%;bottom:6%}
+  #mobileActions .skill{right:18%;bottom:7%}
+  #mobileActions .switch{right:5%;bottom:72%}
+  #mobileActions .tackle{right:18%;bottom:50%}
+}
+@media(max-width:700px){#mobile,#mobileActions{display:block}#mobileActions{display:grid}#touchToggle{display:none}#bottom{display:none}#hudleft{top:58px;left:8px;padding:6px 8px;font-size:8px;line-height:1.45;min-width:100px}#power{top:58px;right:8px;width:86px;padding:6px;font-size:8px}}
+@media(max-width:700px){#top{top:7px;gap:8px;padding:8px 10px}.club{font-size:9px}#score{font-size:20px}#bottom{display:none}#hudleft{top:68px;left:8px;font-size:9px;min-width:110px}#power{top:68px;right:8px;width:100px}.teams{grid-template-columns:1fr 1fr}.panel{padding:20px}}
+</style>
+<style>
+#top{gap:clamp(7px,1.4vw,17px);padding:9px 14px;max-width:calc(100vw - 16px)}
+.score-team{display:flex;align-items:center;gap:7px}
+.crest{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-size:13px;font-weight:1000;color:#07131e;background:#63dcff}
+.score-team.away .crest{background:#ff7c82}
+#score{min-width:84px;text-align:center}
+.match-clock{display:grid;justify-items:center;gap:2px;min-width:43px}
+#time{font-variant-numeric:tabular-nums}
+#half{font-size:8px;letter-spacing:1px;color:#aebdb9}
+#pauseButton{padding:7px 10px;border:1px solid #ffffff40;background:#ffffff12;color:#fff;font-size:14px}
+#cameraButton{padding:7px 9px;min-width:58px;border:1px solid #ffffff40;background:#ffffff12;color:#fff;font-size:9px;white-space:nowrap}
+#switchPlayerButton{display:block;width:100%;margin-top:7px;padding:7px 8px;border:1px solid #b7f36b75;background:#b7f36b18;color:#f3ffe5;font-size:9px;letter-spacing:.6px}
+#minimap{position:fixed;z-index:3;left:50%;bottom:54px;transform:translateX(-50%);width:176px;height:105px;border:1px solid #ffffff45;border-radius:9px;background:#07131edb;box-shadow:0 4px 16px #0007;pointer-events:auto;touch-action:none;cursor:pointer}
+#touchToggle{top:16px}
+body:not(.match-active) #minimap{display:none}
+#playerNameTag{font-weight:900;color:#fff}
+#playerRatingLine,#disciplineLine{font-size:9px;color:#b8c9c4}
+.card-indicator{font-size:8px;font-weight:900;color:#ffe28a}
+.card-indicator:empty{display:none}
+#hudleft .hud-action{display:block;width:100%;margin-top:6px;padding:7px 8px;border:1px solid #ffffff40;background:#ffffff12;color:#fff;font-size:9px;letter-spacing:.45px}
+#hudleft #supportButton{border-color:#57dcff70;color:#c9f5ff}
+.mode-picker{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.mode-picker button.selected{outline:2px solid var(--lime);box-shadow:0 0 0 4px #b7f36b22}
+.lineup-card{margin-top:14px;padding:12px;border:1px solid #ffffff26;border-radius:12px;background:#ffffff08}
+.lineup-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:11px;font-weight:900;letter-spacing:.7px}
+.lineup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px}
+.lineup-row{display:flex;justify-content:space-between;gap:6px;padding:5px 7px;border-radius:6px;background:#ffffff08;font-size:10px}
+.lineup-row small{color:#b8c9c4}
+.lineup-row b{color:var(--lime)}
+.ref-card{color:#ffe28a}
+#shootoutAim{position:fixed;top:82px;left:50%;transform:translateX(-50%);padding:7px 11px;border-radius:8px;background:#07131edb;border:1px solid #ffffff30;font-size:10px;font-weight:900;letter-spacing:.5px;display:none;z-index:2}
+#shootoutFire{position:fixed;top:122px;left:50%;transform:translateX(-50%);padding:9px 15px;background:linear-gradient(120deg,#b7f36b,#52c77e);display:none;z-index:4;touch-action:none}
+body.shootout-active #event{top:180px;font-size:19px}
+body.shootout-active #shootoutAim{display:block}
+#mobileActions button.active{transform:scale(.93);filter:brightness(1.3)}
+#staminaTrack{height:5px;margin:2px 0 4px;border-radius:5px;background:#344444;overflow:hidden}
+#staminaFill{width:100%;height:100%;background:linear-gradient(90deg,#46cc7f,#b7f36b);transition:width .12s linear}
+@media(max-width:700px){
+ #top{top:7px;gap:6px;padding:6px 8px}
+ .score-team{gap:4px}.crest{width:24px;height:24px;font-size:11px}
+ .club{font-size:9px;letter-spacing:.5px}
+ #score{min-width:64px;font-size:18px;letter-spacing:1px}
+ .match-clock{min-width:34px}
+ #pauseButton{padding:5px 7px}
+}
+@media(max-width:430px){
+ .score-team .club{display:none}
+ #top{gap:7px;padding:6px}
+ #score{min-width:60px}
+}
+@media(orientation:portrait) and (max-width:700px){#minimap{display:none}}
+@media(max-height:390px){#minimap{display:none}}
+@media (orientation:landscape) and (pointer:coarse){
+ #mobileActions{inset:auto;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:280px;height:320px}
+ #mobileActions .shoot{left:190px;right:auto;top:128px;bottom:auto}
+ #mobileActions .through{left:95px;right:auto;top:165px;bottom:auto}
+ #mobileActions .pass{left:0;right:auto;bottom:0}
+ #mobileActions .skill{left:91px;right:auto;bottom:0}
+ #mobileActions .sprint{left:183px;right:auto;bottom:0}
+ #mobileActions .tackle{left:95px;right:auto;top:82px;bottom:auto}
+ #mobileActions .switch{left:201px;right:auto;top:16px;bottom:auto}
+}
+@media (orientation:portrait){
+ #mobile{bottom:14%}
+ #mobileActions{inset:auto;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:252px;height:286px}
+ #mobileActions .shoot{left:164px;right:auto;top:96px;bottom:auto}
+ #mobileActions .through{left:76px;right:auto;top:128px;bottom:auto}
+ #mobileActions .pass{left:0;right:auto;bottom:0}
+ #mobileActions .skill{left:78px;right:auto;bottom:0}
+ #mobileActions .sprint{left:156px;right:auto;bottom:0}
+ #mobileActions .tackle{left:82px;right:auto;top:68px;bottom:auto}
+ #mobileActions .switch{left:178px;right:auto;top:10px;bottom:auto}
+}
+@media (orientation:landscape) and (max-width:760px){#minimap{left:40%}}
+</style></head><body>
+<div id="game"></div>
+<div id="top" aria-label="Match scoreboard"><div class="score-team home"><span class="crest" id="homeBadge">N</span><span><span class="club home" id="homeName">NOVA</span><span id="homeCards" class="card-indicator"></span></span></div><span id="score" aria-live="polite">0 — 0</span><div class="score-team away"><span><span class="club away" id="awayName">VORTEX</span><span id="awayCards" class="card-indicator"></span></span><span class="crest" id="awayBadge">V</span></div><div class="match-clock"><span id="time">2:00</span><span id="half">1ST</span></div><button id="cameraButton" type="button" aria-label="Change camera view" title="Camera 1: Broadcast">CAM 1</button><button id="pauseButton" type="button" aria-label="Pause match" title="Pause match">Ⅱ</button></div>
+<div id="hudleft">PLAYER: <b id="playerNameTag"><span id="playerName">KAI STORM</span></b><div id="playerRatingLine">OVR <b id="playerRating">89</b> · <span id="playerRole">ST</span></div><br>STAMINA <span id="stamina">100%</span><div id="staminaTrack"><div id="staminaFill"></div></div>STAR: <b id="abilityName">THUNDER STRIKE</b><br>COOLDOWN <span id="cooldown">READY</span><button id="switchPlayerButton" type="button" aria-label="Switch selected player" title="Switch control to the nearest player (Tab)">SWITCH · TAB</button><button id="supportButton" class="hud-action" type="button" aria-label="Call a teammate to support" title="Call support (X)">SUPPORT · X</button><button id="tacticButton" class="hud-action" type="button" aria-label="Change team tactic" title="Cycle tactics (T)">TACTIC · BALANCED</button><div id="disciplineLine">CARDS <span id="playerCards">0Y · 0R</span></div></div>
+<div id="power">SHOT POWER<div id="bar"><div id="fill"></div></div></div>
+<div id="event"></div>
+<div id="shootoutAim" aria-live="polite">AIM · A/D LEFT/RIGHT · W/S HIGH/LOW</div>
+<button id="shootoutFire" type="button">HOLD TO SHOOT</button>
+<canvas id="minimap" width="352" height="210" role="img" aria-label="Live player minimap. Tap a teammate to control them."></canvas>
+<div id="bottom"><b>WASD</b> Move · <b>SHIFT</b> Sprint · <b>E</b> Pass · <b>Q</b> Through · <b>HOLD SPACE</b> Charge / Release Shoot · <b>F</b> Skill · <b>C</b> Slide · <b>X</b> Support · <b>T</b> Tactic · <b>TAB</b> Nearest player · <b>CAM</b> View · <b>ESC</b> Pause</div>
+<button id="touchToggle" type="button" aria-pressed="true">TOUCH CONTROLS: ON</button>
+<div id="mobile"><div id="stickBase"><div id="stickKnob"></div></div><div class="stickHint">MOVE</div></div>
+<div id="mobileActions">
+<button data-key=" " class="action shoot">SHOOT</button>
+<button data-key="q" class="action through">THROUGH</button>
+<button data-key="e" class="action pass">PASS</button>
+<button data-key="shift" class="action sprint">SPRINT</button>
+<button data-key="f" class="action skill">SKILL</button>
+<button data-key="c" class="action tackle">TACKLE</button>
+<button data-key="tab" class="action switch">SWITCH</button>
+</div>
+<div id="overlay"><div class="panel" id="panel"></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module" src="./src/game.js"></script></body></html>

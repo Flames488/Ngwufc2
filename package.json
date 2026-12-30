@@ -1,0 +1,11 @@
+{
+  "name": "strike-27-upgraded",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "python -m http.server 8000",
+    "test": "node --test"
+  },
+  "description": "Modular Three.js seven-a-side football game"
+}

@@ -1,0 +1,51 @@
+export function formatMatchClock(seconds) {
+  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+}
+
+export function getHalfLabel(half) { return half === 1 ? '1ST' : '2ND'; }
+
+export function createMatchStats() {
+  return {
+    shots: [0, 0],
+    passes: [0, 0],
+    tackles: [0, 0],
+    saves: [0, 0],
+    fouls: [0, 0],
+    yellowCards: [0, 0],
+    redCards: [0, 0],
+    goals: [[], []],
+  };
+}
+
+export function judgeFoul({ fouls, yellowCards, serious = false, reckless = false }) {
+  const nextFouls = fouls + 1;
+  const card = serious ? 'red' : reckless || nextFouls === 2 || nextFouls >= 4 ? 'yellow' : null;
+  const nextYellowCards = yellowCards + (card === 'yellow' ? 1 : 0);
+  const sentOff = card === 'red' || nextYellowCards >= 2;
+
+  return {
+    fouls: nextFouls,
+    yellowCards: nextYellowCards,
+    card: sentOff && card === 'yellow' ? 'second-yellow' : card,
+    sentOff,
+  };
+}
+
+export function shootoutWinner(attempts, goals, kicksPerSide = 5) {
+  if (attempts[0] < kicksPerSide || attempts[1] < kicksPerSide) {
+    if (goals[0] > goals[1] + kicksPerSide - attempts[1]) return 0;
+    if (goals[1] > goals[0] + kicksPerSide - attempts[0]) return 1;
+  }
+
+  if (attempts[0] === attempts[1] && goals[0] !== goals[1]) {
+    return goals[0] > goals[1] ? 0 : 1;
+  }
+
+  return null;
+}
+
+export function nextShootoutSide(attempts, lastSide) {
+  if (attempts[0] < attempts[1]) return 0;
+  if (attempts[1] < attempts[0]) return 1;
+  return 1 - lastSide;
+}
