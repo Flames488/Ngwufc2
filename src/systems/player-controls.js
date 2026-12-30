@@ -17,6 +17,10 @@ export function playerFacingRotation(direction) {
   return Math.atan2(-direction.x, -direction.z);
 }
 
+export function joystickMovementInput(x, y) {
+  return { x, z: y };
+}
+
 export function canCarryBall(distance, height, releaseTime = 0) {
   return releaseTime <= 0 && distance < 1.35 && height < 1.25;
 }

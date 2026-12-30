@@ -4,7 +4,7 @@ import { formationTarget, nearestPlayer, playerSeparationOffset, supportRunTarge
 import { predictBallAtX, restartKickVelocity, sweepBallAtX } from '../src/systems/ball-physics.js';
 import { classifyBallExit, createMatchStats, isOffsideExemptRestart, isOffsidePosition, judgeFoul, nextShootoutSide, shootoutWinner } from '../src/systems/match-management.js';
 import { animateGoalCelebration } from '../src/systems/celebrations.js';
-import { advanceShotCharge, canCarryBall, playerFacingDirection, playerFacingRotation } from '../src/systems/player-controls.js';
+import { advanceShotCharge, canCarryBall, joystickMovementInput, playerFacingDirection, playerFacingRotation } from '../src/systems/player-controls.js';
 
 test('a kicked ball is not immediately recaptured by its former carrier', () => {
   assert.equal(canCarryBall(.8, .43, .2), false);
@@ -32,6 +32,11 @@ test('player visual facing follows movement direction and uses the model front a
     assert.ok(Math.abs(facing.x - direction.x) < 1e-10);
     assert.ok(Math.abs(facing.z - direction.z) < 1e-10);
   }
+});
+
+test('joystick up and down match the keyboard forward and backward directions', () => {
+  assert.deepEqual(joystickMovementInput(0, -1), { x: 0, z: -1 });
+  assert.deepEqual(joystickMovementInput(0, 1), { x: 0, z: 1 });
 });
 
 test('tactic modes move attacking teammates into distinct shapes', () => {

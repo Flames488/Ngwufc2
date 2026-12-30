@@ -1,6 +1,6 @@
 
 import * as THREE from 'three';
-import { advanceShotCharge, canCarryBall, playerFacingDirection, playerFacingRotation, selectedPlayerLabel } from './systems/player-controls.js';
+import { advanceShotCharge, canCarryBall, joystickMovementInput, playerFacingDirection, playerFacingRotation, selectedPlayerLabel } from './systems/player-controls.js';
 import { createCrowd, animateCrowd, createCrowdAudio } from './systems/crowd.js';
 import { dampVelocity, applyGravity, predictBallAtX, restartKickVelocity, sweepBallAtX } from './systems/ball-physics.js';
 import { formationTarget, nearestPlayer, playerSeparationOffset, supportRunTarget, tactics } from './systems/ai.js';
@@ -368,7 +368,7 @@ function arrangeCornerPlayers(attackSide,kicker){
 }
 function pass(through=false){
  const takingSetPiece=phase==='kickoff'?kickoffSide===0:phase==='restart'&&restartSide===0;
- if(phase!=='play'&&!takingSetPiece)return;
+ if(phase!=='play'&&!takingSetPiece){if(user)announce('WAIT FOR PLAY TO START',.8);return}
  const setPieceKind=takingSetPiece?(phase==='kickoff'?'KICK-OFF':restartKind):null;
  const restartDistance=user.keeper&&setPieceKind==='GOAL KICK'?5:2.15;
  if(user.g.position.distanceTo(ball.position)>restartDistance){
@@ -412,9 +412,10 @@ function pass(through=false){
 function shoot(){
  if(phase==='shootout'){if(shootout?.state==='ready'&&shootout.currentSide===0)launchShootoutShot(true);return}
  const takingRestart=phase==='restart'&&restartSide===0;
- if((phase!=='play'&&!takingRestart)||!user)return;
+ if(!user)return;
+ if(phase!=='play'&&!takingRestart){announce('WAIT FOR PLAY TO START',.8);return}
  if(user.g.position.distanceTo(ball.position)>2.2){
-  if(!takingRestart)return;
+  if(!takingRestart){announce('GET CLOSER TO THE BALL',.8);return}
   positionRestartKicker(user,restartKind,restartSide);
  }
  if(takingRestart&&restartKind==='OFFSIDE'){
@@ -622,7 +623,8 @@ function selectPlayerFromMinimap(e){
 }
 $('minimap').addEventListener('pointerdown',e=>{e.preventDefault();selectPlayerFromMinimap(e)});
 function performTackle(){
- if(phase!=='play'||!user)return;
+ if(!user)return;
+ if(phase!=='play'){announce('WAIT FOR PLAY TO START',.8);return}
  user.slide=.65;
  announce('SLIDING TACKLE',.65);
  const userFacing=playerFacingDirection(user.g.rotation.y),facing=new THREE.Vector3(userFacing.x,0,userFacing.z);
@@ -1008,7 +1010,7 @@ function tick(dt,elapsed=dt){if(phase==='shootout'){tickShootout(dt);return}else
  }
  }else if(phase==='play'){ballReleaseTime=Math.max(0,ballReleaseTime-dt);replayAccumulator+=dt;if(replayAccumulator>=.1){replayAccumulator=0;replayBuffer.push({ball:[ball.position.x,ball.position.y,ball.position.z],players:[...teamA,...teamB,...keepers].map(p=>[p.g.position.x,p.g.position.y,p.g.position.z,p.g.rotation.y])});if(replayBuffer.length>32)replayBuffer.shift()}clock-=dt;if(clock<=0){clock=0;if(half===1){transition('HALF TIME',`${teams[chosen].short} ${score[0]} — ${score[1]} ${teams[opponent].short}. Take a breather, then play the second half.`, 'START SECOND HALF',()=>{half=2;clock=120;stamina=100;abilityCool=0;abilityTime=0;clearPressedControls();beginKickoff(1);hideOverlay()})}else{phase='full';transition('FULL TIME',`FINAL SCORE: ${teams[chosen].name} ${score[0]} — ${score[1]} ${teams[opponent].name}<br>Shots: ${stats.shots[0]} — ${stats.shots[1]}<br>Fouls: ${stats.fouls[0]} — ${stats.fouls[1]}<br>Tackles: ${stats.tackles[0]} — ${stats.tackles[1]}<br>Saves: ${stats.saves[0]} — ${stats.saves[1]}<br>Goalscorers: ${stats.goals[0].join(', ')||'—'} · ${stats.goals[1].join(', ')||'—'}`,'REMATCH',()=>{startMatch()});return}}
 if(keys[' ']&&spaceHeld){shotCharge=advanceShotCharge(shotCharge,dt);$('fill').style.width=(shotCharge*100)+'%'}
-let dx=(keys.d?1:0)-(keys.a?1:0),dz=(keys.s?1:0)-(keys.w?1:0);if(Math.abs(joyX)+Math.abs(joyY)>.08){dx=joyX;dz=-joyY}let sprint=!!keys.shift&&stamina>0&&(Math.abs(dx)+Math.abs(dz)>.08);if(sprint)stamina=Math.max(0,stamina-dt*19);else stamina=Math.min(100,stamina+dt*10);user.stamina=stamina;moveControlledPlayer(dx,dz,sprint,dt);if(abilityCool>0)abilityCool-=dt;if(abilityTime>0)abilityTime-=dt;$('stamina').textContent=Math.round(stamina)+'%';$('staminaFill').style.width=stamina+'%';$('cooldown').textContent=abilityCool<=0?'READY':Math.ceil(abilityCool)+'s';$('abilityName').textContent=teams[chosen].ability;
+let dx=(keys.d?1:0)-(keys.a?1:0),dz=(keys.s?1:0)-(keys.w?1:0);if(Math.abs(joyX)+Math.abs(joyY)>.08){const joystickInput=joystickMovementInput(joyX,joyY);dx=joystickInput.x;dz=joystickInput.z}let sprint=!!keys.shift&&stamina>0&&(Math.abs(dx)+Math.abs(dz)>.08);if(sprint)stamina=Math.max(0,stamina-dt*19);else stamina=Math.min(100,stamina+dt*10);user.stamina=stamina;moveControlledPlayer(dx,dz,sprint,dt);if(abilityCool>0)abilityCool-=dt;if(abilityTime>0)abilityTime-=dt;$('stamina').textContent=Math.round(stamina)+'%';$('staminaFill').style.width=stamina+'%';$('cooldown').textContent=abilityCool<=0?'READY':Math.ceil(abilityCool)+'s';$('abilityName').textContent=teams[chosen].ability;
 separatePlayers(dt);
 if(!checkOffsideInvolvement()){
 let userHasBall=canCarryBall(user.g.position.distanceTo(ball.position),ball.position.y,ballReleaseTime);
