@@ -47,6 +47,23 @@ export function classifyBallExit({ x, y, z, lastTouch = 0 }) {
   return null;
 }
 
+export function isOffsidePosition(attacker, ball, opponents, attackSign) {
+  const attackerX = attacker.x * attackSign;
+  const ballX = ball.x * attackSign;
+  if (attackerX <= 0 || attackerX <= ballX) return false;
+
+  const opponentLines = opponents
+    .map(player => player.x * attackSign)
+    .filter(Number.isFinite)
+    .sort((a, b) => b - a);
+  const secondLastOpponentX = opponentLines[1] ?? 35;
+  return attackerX > Math.max(ballX, secondLastOpponentX);
+}
+
+export function isOffsideExemptRestart(kind) {
+  return kind === 'CORNER' || kind === 'GOAL KICK' || kind === 'THROW-IN';
+}
+
 export function judgeFoul({ fouls, yellowCards, serious = false, reckless = false }) {
   const nextFouls = fouls + 1;
   const card = serious ? 'red' : reckless || nextFouls === 2 || nextFouls >= 4 ? 'yellow' : null;

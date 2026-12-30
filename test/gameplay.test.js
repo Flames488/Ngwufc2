@@ -2,8 +2,37 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { formationTarget, nearestPlayer, playerSeparationOffset, supportRunTarget } from '../src/systems/ai.js';
 import { predictBallAtX, restartKickVelocity, sweepBallAtX } from '../src/systems/ball-physics.js';
-import { classifyBallExit, createMatchStats, judgeFoul, nextShootoutSide, shootoutWinner } from '../src/systems/match-management.js';
+import { classifyBallExit, createMatchStats, isOffsideExemptRestart, isOffsidePosition, judgeFoul, nextShootoutSide, shootoutWinner } from '../src/systems/match-management.js';
 import { animateGoalCelebration } from '../src/systems/celebrations.js';
+import { advanceShotCharge, canCarryBall, playerFacingDirection, playerFacingRotation } from '../src/systems/player-controls.js';
+
+test('a kicked ball is not immediately recaptured by its former carrier', () => {
+  assert.equal(canCarryBall(.8, .43, .2), false);
+  assert.equal(canCarryBall(.8, .43, 0), true);
+  assert.equal(canCarryBall(1.35, .43, 0), false);
+  assert.equal(canCarryBall(.8, 1.25, 0), false);
+});
+
+test('shot charge advances while held and clamps at full power', () => {
+  assert.equal(advanceShotCharge(0, .5), .325);
+  assert.equal(advanceShotCharge(.9, .5), 1);
+  assert.equal(advanceShotCharge(.4, 0), .4);
+});
+
+test('player visual facing follows movement direction and uses the model front axis', () => {
+  const forward = playerFacingDirection(0);
+  const right = playerFacingDirection(-Math.PI / 2);
+  assert.ok(Math.abs(forward.x) < 1e-10);
+  assert.equal(forward.z, -1);
+  assert.equal(right.x, 1);
+  assert.ok(Math.abs(right.z) < 1e-10);
+
+  for (const direction of [{ x: 1, z: 0 }, { x: 0, z: -1 }, { x: -1, z: 0 }, { x: 0, z: 1 }]) {
+    const facing = playerFacingDirection(playerFacingRotation(direction));
+    assert.ok(Math.abs(facing.x - direction.x) < 1e-10);
+    assert.ok(Math.abs(facing.z - direction.z) < 1e-10);
+  }
+});
 
 test('tactic modes move attacking teammates into distinct shapes', () => {
   const player = { index: 4, home: { clone: () => ({ x: -8, z: -9 }) } };
@@ -48,11 +77,32 @@ test('ball exits award goals, corners, goal kicks, and throw-ins correctly', () 
   assert.deepEqual(classifyBallExit({ x: 35, y: .43, z: 23, lastTouch: 1 }), {
     kind: 'CORNER', side: 0, location: { endX: 33, zSide: 1 },
   });
+
   assert.deepEqual(classifyBallExit({ x: 35, y: .43, z: 23, lastTouch: 0 }), { kind: 'GOAL KICK', side: 1 });
   assert.deepEqual(classifyBallExit({ x: 8, y: 3, z: -23, lastTouch: 0 }), {
     kind: 'THROW-IN', side: 1, location: { x: 8, zSide: -1 },
   });
   assert.equal(classifyBallExit({ x: 0, y: .43, z: 0 }), null);
+});
+
+test('offside checks compare attackers with the ball and second-last opponent in either direction', () => {
+  const opponents = [{ x: 8 }, { x: 14 }, { x: 30 }];
+  assert.equal(isOffsidePosition({ x: 11 }, { x: 6 }, opponents, 1), false);
+  assert.equal(isOffsidePosition({ x: 15 }, { x: 6 }, opponents, 1), true);
+  assert.equal(isOffsidePosition({ x: 18 }, { x: 18 }, opponents, 1), false);
+  assert.equal(isOffsidePosition({ x: 12 }, { x: 13 }, opponents, 1), false);
+  assert.equal(isOffsidePosition({ x: 34 }, { x: 20 }, [{ x: 30 }], 1), false);
+  assert.equal(isOffsidePosition({ x: -15 }, { x: -6 }, opponents.map(({ x }) => ({ x: -x })), -1), true);
+  assert.equal(isOffsidePosition({ x: -4 }, { x: -6 }, opponents.map(({ x }) => ({ x: -x })), -1), false);
+});
+
+test('only throw-ins, goal kicks, and corners exempt offside from the restart', () => {
+  for (const kind of ['THROW-IN', 'GOAL KICK', 'CORNER']) {
+    assert.equal(isOffsideExemptRestart(kind), true);
+  }
+  for (const kind of ['KICK-OFF', 'FREE KICK', 'OFFSIDE', 'PENALTY']) {
+    assert.equal(isOffsideExemptRestart(kind), false);
+  }
 });
 
 test('set-piece kicks have distinct flight and goalkeepers can predict shots', () => {
@@ -75,7 +125,7 @@ test('goalkeeper collision detects fast shots crossing its line between frames',
 });
 
 test('goal celebrations move from a fixed scorer origin instead of accumulating drift', () => {
-  const scorer = { g: { position: { x: 1, y: 0, z: 2 }, rotation: { y: Math.PI / 2 } }, arms: [] };
+  const scorer = { g: { position: { x: 1, y: 0, z: 2 }, rotation: { y: -Math.PI / 2 } }, arms: [] };
   const origin = { x: 1, z: 2 };
   animateGoalCelebration([scorer], scorer, .1, .1, origin);
   const firstX = scorer.g.position.x;

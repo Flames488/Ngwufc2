@@ -1,7 +1,7 @@
 export function animateGoalCelebration(team, scorer, dt, elapsed, origin = scorer?.g.position) {
   if (!scorer || !origin) return;
-  const forwardX = Math.sin(scorer.g.rotation.y);
-  const forwardZ = Math.cos(scorer.g.rotation.y);
+  const forwardX = -Math.sin(scorer.g.rotation.y);
+  const forwardZ = -Math.cos(scorer.g.rotation.y);
   const run = Math.min(5.5, elapsed * 3.2);
   scorer.g.position.x = Math.max(-35.1, Math.min(35.1, origin.x + forwardX * run));
   scorer.g.position.z = Math.max(-21.5, Math.min(21.5, origin.z + forwardZ * run));
