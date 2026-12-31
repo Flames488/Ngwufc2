@@ -5,11 +5,10 @@ import { createCrowd, animateCrowd, createCrowdAudio } from './systems/crowd.js'
 import { dampVelocity, applyGravity, predictBallAtX, restartKickVelocity, sweepBallAtX } from './systems/ball-physics.js';
 import { formationTarget, nearestPlayer, playerSeparationOffset, supportRunTarget, tactics } from './systems/ai.js';
 import { followMatchCamera } from './systems/camera.js';
-import { formatMatchClock, getHalfLabel, createMatchStats, classifyBallExit, isOffsideExemptRestart, isOffsidePosition, judgeFoul, nextShootoutSide, shootoutWinner } from './systems/match-management.js';
+import { advanceRestartIdle, formatMatchClock, getHalfLabel, createMatchStats, classifyBallExit, isOffsideExemptRestart, isOffsidePosition, judgeFoul, nextShootoutSide, shootoutWinner } from './systems/match-management.js';
 import { animateGoalCelebration } from './systems/celebrations.js';
 import { addStadiumDetails } from './systems/stadium.js';
-window.addEventListener('error',e=>{const panel=document.getElementById('panel');if(panel){panel.innerHTML='<h1>STRIKE 27 could not start</h1><p class="muted">Browser error: '+String(e.message||'Unknown startup error').replace(/[<>&]/g,'')+'</p><p class="muted">Open in Chrome with internet access and WebGL enabled.</p><button onclick="location.reload()">RELOAD GAME</button>';}});
-window.addEventListener('unhandledrejection',e=>{const panel=document.getElementById('panel');if(panel){panel.innerHTML='<h1>STRIKE 27 loading error</h1><p class="muted">'+String(e.reason||'Unknown error').replace(/[<>&]/g,'')+'</p><button onclick="location.reload()">RELOAD GAME</button>';}});
+import { graphicsPixelRatio, normalizeGameSettings } from './systems/settings.js';
 const $=id=>document.getElementById(id), root=$('game');
 const teams=[
 {name:'NOVA FC',short:'NOVA',colour:0x18bde8,trim:0xf4f7fb,star:'KAI STORM',ability:'THUNDER STRIKE',desc:'A charged shot with a temporary power boost.',style:'Fast counter-attacks',ratings:[89,82,80,79,84,81,77]},
@@ -24,11 +23,12 @@ function rosterRows(team){
 }
 function teamAverage(team){return Math.round(team.ratings.reduce((sum,rating)=>sum+rating,0)/team.ratings.length)}
 let chosen=0,opponent=1,activeMode='kickoff';
+const gameSettings=normalizeGameSettings({});
 const M=(c,r=.82)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91c7d7);scene.fog=new THREE.Fog(0x91c7d7,60,130);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,220);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.2:1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe8faff,0x334b34,2.1));for(let sx of [-1,1])for(let sz of [-1,1]){let pole=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,13,8),M(0x263640));pole.position.set(sx*31,6.5,sz*22);scene.add(pole);let lamp=new THREE.Mesh(new THREE.BoxGeometry(2.8,.35,.8),M(0xeaf7ff));lamp.position.set(sx*31,13.1,sz*22);scene.add(lamp);let glow=new THREE.PointLight(0xd7efff,1.15,38);glow.position.set(sx*29,12.5,sz*20);scene.add(glow)}const sun=new THREE.DirectionalLight(0xfff3d8,2.0);sun.position.set(-24,35,18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(graphicsPixelRatio(gameSettings.quality,devicePixelRatio,matchMedia('(pointer:coarse)').matches));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=gameSettings.quality!=='low';renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe8faff,0x334b34,2.1));for(let sx of [-1,1])for(let sz of [-1,1]){let pole=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,13,8),M(0x263640));pole.position.set(sx*31,6.5,sz*22);scene.add(pole);let lamp=new THREE.Mesh(new THREE.BoxGeometry(2.8,.35,.8),M(0xeaf7ff));lamp.position.set(sx*31,13.1,sz*22);scene.add(lamp);let glow=new THREE.PointLight(0xd7efff,1.15,38);glow.position.set(sx*29,12.5,sz*20);scene.add(glow)}const sun=new THREE.DirectionalLight(0xfff3d8,2.0);sun.position.set(-24,35,18);sun.castShadow=gameSettings.quality!=='low';sun.shadow.mapSize.set(gameSettings.quality==='high'?1536:gameSettings.quality==='low'?512:1024,gameSettings.quality==='high'?1536:gameSettings.quality==='low'?512:1024);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
 const turf=M(0x237b43),turf2=M(0x1d703b),chalk=M(0xf3f5e9),dark=M(0x17212a),skin=M(0xc98c68),ballMat=M(0xf7f7f2,.45);
 const pitch=new THREE.Mesh(new THREE.PlaneGeometry(68,46),turf);pitch.rotation.x=-Math.PI/2;pitch.receiveShadow=true;scene.add(pitch);
 for(let i=0;i<10;i++){let s=new THREE.Mesh(new THREE.PlaneGeometry(6.8,46),i%2?turf:turf2);s.rotation.x=-Math.PI/2;s.position.set(-30.6+i*6.8,.008,0);scene.add(s)}
@@ -177,13 +177,39 @@ function updateCardUI(){
 }
 function scoreUI(){$('score').textContent=score[0]+' — '+score[1];$('homeName').textContent=teams[chosen].short;$('awayName').textContent=teams[opponent].short;$('homeBadge').textContent=teams[chosen].short.slice(0,1);$('awayBadge').textContent=teams[opponent].short.slice(0,1);$('homeBadge').style.backgroundColor='#'+teams[chosen].colour.toString(16).padStart(6,'0');$('awayBadge').style.backgroundColor='#'+teams[opponent].colour.toString(16).padStart(6,'0');$('homeName').style.color='#'+teams[chosen].colour.toString(16).padStart(6,'0');$('awayName').style.color='#'+teams[opponent].colour.toString(16).padStart(6,'0');updateCardUI()}
 function hideOverlay(){ $('overlay').style.display='none'}
+function applyGraphicsQuality(quality){
+ const settings=normalizeGameSettings({quality,crowdAudio:gameSettings.crowdAudio});
+ gameSettings.quality=settings.quality;
+ renderer.setPixelRatio(graphicsPixelRatio(gameSettings.quality,devicePixelRatio,matchMedia('(pointer:coarse)').matches));
+ renderer.shadowMap.enabled=gameSettings.quality!=='low';
+ const shadowSize=gameSettings.quality==='high'?1536:gameSettings.quality==='low'?512:1024;
+ sun.castShadow=renderer.shadowMap.enabled;
+ sun.shadow.mapSize.set(shadowSize,shadowSize);
+ renderer.shadowMap.needsUpdate=true;
+ renderer.setSize(innerWidth,innerHeight);
+}
 function panelMenu(){
  phase='menu';pauseMode=false;document.body.classList.remove('match-active','shootout-active');$('overlay').style.display='grid';
- $('panel').innerHTML=`<div class="brand">ORBIT INTERACTIVE · MATCH DAY</div><h1>STRIKE <span style="color:var(--cyan)">27</span></h1><p class="muted">Own the pitch. Build your attack, switch to any teammate, and take every restart yourself.</p><div class="menu-highlights"><span><b>7v7</b><small>FULL SQUADS</small></span><span><b>3D</b><small>LIVE STADIUM</small></span><span><b>ANY PLAYER</b><small>DIRECT CONTROL</small></span></div><div class="actions"><button id="pick">CHOOSE YOUR CLUB</button><button class="secondary" id="startMatch">QUICK KICK-OFF</button><button class="secondary" id="startShootout">PENALTY SHOOTOUT</button><button class="secondary" id="controls">CONTROLS</button></div><p class="muted menu-foot">Fictional clubs · Responsive touch controls · Instant replay after every goal</p>`;
+ $('panel').innerHTML=`<div class="brand">ORBIT INTERACTIVE · MATCH DAY</div><h1>STRIKE <span style="color:var(--cyan)">27</span></h1><p class="muted">Own the pitch. Build your attack, switch to any teammate, and take every restart yourself.</p><div class="menu-highlights"><span><b>7v7</b><small>FULL SQUADS</small></span><span><b>3D</b><small>LIVE STADIUM</small></span><span><b>ANY PLAYER</b><small>DIRECT CONTROL</small></span></div><div class="actions"><button id="pick">CHOOSE YOUR CLUB</button><button class="secondary" id="startMatch">QUICK KICK-OFF</button><button class="secondary" id="startShootout">PENALTY SHOOTOUT</button><button class="secondary" id="controls">CONTROLS</button><button class="secondary" id="settings">SETTINGS</button></div><p class="muted menu-foot">Fictional clubs · Responsive touch controls · Instant replay after every goal</p>`;
  $('pick').onclick=teamScreen;
  $('startMatch').onclick=()=>{activeMode='kickoff';startMatch()};
  $('startShootout').onclick=()=>{activeMode='shootout';teamScreen()};
  $('controls').onclick=()=>{$('panel').innerHTML=`<div class="brand">MATCH MANUAL</div><h1>CONTROLS</h1><p class="muted"><b>WASD</b> movement · <b>SHIFT</b> sprint · <b>E</b> pass · <b>Q</b> through ball · <b>Hold SPACE</b> charge / release shoot · <b>H</b> header · <b>F</b> skill · <b>C</b> slide tackle · <b>X</b> call support · <b>T</b> change tactic · <b>TAB</b> switch to the nearest teammate · tap a player or minimap dot to select · <b>ESC</b> pause · <b>R</b> restart. In a shootout, use <b>A/D</b> to aim left/right, <b>W/S</b> to aim high/low, then hold/release <b>SPACE</b>. Star ability: <b>G</b>.</p><div class="actions"><button id="back">BACK</button></div>`;$('back').onclick=panelMenu}
+ $('settings').onclick=()=>settingsScreen();
+ $('controls').onclick=()=>{$('panel').innerHTML=`<div class="brand">MATCH MANUAL</div><h1>CONTROLS</h1><p class="muted"><b>WASD</b> movement · <b>SHIFT</b> sprint · <b>E</b> pass · <b>Q</b> through ball · <b>Hold SPACE</b> charge / release shoot · <b>H</b> header · <b>F</b> skill · <b>C</b> slide tackle · <b>X</b> call support · <b>T</b> change tactic · <b>TAB</b> switch to the nearest teammate · tap a player or minimap dot to select · <b>ESC</b> pause · <b>R</b> restart. In a shootout, use <b>A/D</b> to aim left/right, <b>W/S</b> to aim high/low, then hold/release <b>SPACE</b>. Star ability: <b>G</b>.</p><div class="actions"><button id="back">BACK</button></div>`;$('back').onclick=panelMenu}
+}
+function settingsScreen(){
+ phase='settings';$('overlay').style.display='grid';
+ $('panel').innerHTML=`<div class="brand">STRIKE 27 · OPTIONS</div><h1>SETTINGS</h1><p class="muted">Choose a rendering preset to balance image detail and frame rate on your device. Changes apply immediately.</p><label class="setting-row" for="qualitySelect"><span><b>GRAPHICS QUALITY</b><small>Low reduces rendering resolution and disables shadows.</small></span><select id="qualitySelect"><option value="low">LOW · PERFORMANCE</option><option value="balanced">BALANCED · RECOMMENDED</option><option value="high">HIGH · DETAIL</option></select></label><div class="setting-row"><span><b>STADIUM CROWD AUDIO</b><small>Procedural stadium ambience that reacts to match play.</small></span><button id="crowdAudioToggle" class="secondary" type="button" aria-pressed="${gameSettings.crowdAudio}">${gameSettings.crowdAudio?'ON':'OFF'}</button></div><p class="muted">Controls: WASD / joystick to move · E / PASS to pass · hold SPACE / SHOOT to charge, release to fire · C / TACKLE to challenge. Touch controls are enabled automatically on touch screens.</p><div class="actions"><button id="settingsBack">BACK</button></div>`;
+ $('qualitySelect').value=gameSettings.quality;
+ $('qualitySelect').addEventListener('change',event=>applyGraphicsQuality(event.currentTarget.value));
+ $('crowdAudioToggle').addEventListener('click',()=>{
+  gameSettings.crowdAudio=!gameSettings.crowdAudio;
+  crowdAudio.setEnabled(gameSettings.crowdAudio);
+  $('crowdAudioToggle').textContent=gameSettings.crowdAudio?'ON':'OFF';
+  $('crowdAudioToggle').setAttribute('aria-pressed',String(gameSettings.crowdAudio));
+ });
+ $('settingsBack').onclick=panelMenu;
 }
 function teamScreen(){
  phase='select';$('overlay').style.display='grid';
@@ -686,12 +712,12 @@ let joyX=0,joyY=0,joyPointer=null;
 const stickBase=$('stickBase'),stickKnob=$('stickKnob');if(innerWidth<=700 || matchMedia('(pointer:coarse)').matches){$('mobile').style.display='block';$('mobileActions').style.display='block';}
 function updateStick(e){const r=stickBase.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,limit=r.width*.34;let x=e.clientX-cx,y=e.clientY-cy,len=Math.hypot(x,y);if(len>limit){x=x/len*limit;y=y/len*limit}joyX=x/limit;joyY=y/limit;stickKnob.style.left=`${50+joyX*34}%`;stickKnob.style.top=`${50+joyY*34}%`;}
 function clearStick(){joyX=0;joyY=0;joyPointer=null;stickKnob.style.left='50%';stickKnob.style.top='50%';}
-stickBase.addEventListener('pointerdown',e=>{e.preventDefault();joyPointer=e.pointerId;stickBase.setPointerCapture(e.pointerId);updateStick(e)});
+stickBase.addEventListener('pointerdown',e=>{e.preventDefault();joyPointer=e.pointerId;if(e.isTrusted)stickBase.setPointerCapture(e.pointerId);updateStick(e)});
 stickBase.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)updateStick(e)});
 stickBase.addEventListener('pointerup',e=>{if(e.pointerId===joyPointer)clearStick()});
 stickBase.addEventListener('pointercancel',clearStick);stickBase.addEventListener('lostpointercapture',clearStick);
 document.querySelectorAll('#mobileActions [data-key]').forEach(b=>{const k=b.dataset.key;
- b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('active');keys[k]=true;if(k==='e')pass(false);if(k==='q')pass(true);if(k==='f')skill();if(k==='c')performTackle();if(k==='h')performHeader(user,true);if(k==='tab')switchPlayer();if(k===' '){spaceHeld=true;shotCharge=0}});
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(k===' '||k==='shift')b.setPointerCapture(e.pointerId);b.classList.add('active');keys[k]=true;if(k==='e')pass(false);if(k==='q')pass(true);if(k==='f')skill();if(k==='c')performTackle();if(k==='h')performHeader(user,true);if(k==='tab')switchPlayer();if(k===' '){spaceHeld=true;shotCharge=0}});
  const release=()=>{keys[k]=false;b.classList.remove('active');if(k===' '&&spaceHeld){spaceHeld=false;shoot()}};
  b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);
 });
@@ -996,8 +1022,8 @@ function tick(dt,elapsed=dt){if(phase==='shootout'){tickShootout(dt);return}else
  const isKickoff=phase==='kickoff',side=isKickoff?kickoffSide:restartSide,kind=isKickoff?'KICK-OFF':restartKind;
  if(side===0){
   const activeInput=Object.values(keys).some(Boolean)||Math.abs(joyX)+Math.abs(joyY)>.08;
-  if(isKickoff){if(activeInput)kickoffIdle=0;else kickoffIdle+=elapsed}
-  else{if(activeInput)restartIdle=0;else restartIdle+=elapsed}
+  if(isKickoff){if(activeInput)kickoffIdle=0;else kickoffIdle=advanceRestartIdle(kickoffIdle,elapsed)}
+  else{if(activeInput)restartIdle=0;else restartIdle=advanceRestartIdle(restartIdle,elapsed)}
   const idle=isKickoff?kickoffIdle:restartIdle;
   if(idle>=5){if(kind==='PENALTY')shoot();else pass(false)}
   if(phase==='kickoff'||phase==='restart'){
@@ -1005,8 +1031,8 @@ function tick(dt,elapsed=dt){if(phase==='shootout'){tickShootout(dt);return}else
    $('event').style.opacity=1;toastTime=0
   }
  }else{
-  if(isKickoff){kickoffIdle+=elapsed;if(kickoffIdle>=1.2)autoOpponentKick(side,'KICK-OFF')}
-  else{restartIdle+=elapsed;if(restartIdle>=1.2)autoOpponentKick(side,kind)}
+  if(isKickoff){kickoffIdle=advanceRestartIdle(kickoffIdle,elapsed);if(kickoffIdle>=1.2)autoOpponentKick(side,'KICK-OFF')}
+  else{restartIdle=advanceRestartIdle(restartIdle,elapsed);if(restartIdle>=1.2)autoOpponentKick(side,kind)}
  }
  }else if(phase==='play'){ballReleaseTime=Math.max(0,ballReleaseTime-dt);replayAccumulator+=dt;if(replayAccumulator>=.1){replayAccumulator=0;replayBuffer.push({ball:[ball.position.x,ball.position.y,ball.position.z],players:[...teamA,...teamB,...keepers].map(p=>[p.g.position.x,p.g.position.y,p.g.position.z,p.g.rotation.y])});if(replayBuffer.length>32)replayBuffer.shift()}clock-=dt;if(clock<=0){clock=0;if(half===1){transition('HALF TIME',`${teams[chosen].short} ${score[0]} — ${score[1]} ${teams[opponent].short}. Take a breather, then play the second half.`, 'START SECOND HALF',()=>{half=2;clock=120;stamina=100;abilityCool=0;abilityTime=0;clearPressedControls();beginKickoff(1);hideOverlay()})}else{phase='full';transition('FULL TIME',`FINAL SCORE: ${teams[chosen].name} ${score[0]} — ${score[1]} ${teams[opponent].name}<br>Shots: ${stats.shots[0]} — ${stats.shots[1]}<br>Fouls: ${stats.fouls[0]} — ${stats.fouls[1]}<br>Tackles: ${stats.tackles[0]} — ${stats.tackles[1]}<br>Saves: ${stats.saves[0]} — ${stats.saves[1]}<br>Goalscorers: ${stats.goals[0].join(', ')||'—'} · ${stats.goals[1].join(', ')||'—'}`,'REMATCH',()=>{startMatch()});return}}
 if(keys[' ']&&spaceHeld){shotCharge=advanceShotCharge(shotCharge,dt);$('fill').style.width=(shotCharge*100)+'%'}

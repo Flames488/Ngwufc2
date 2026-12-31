@@ -4,6 +4,10 @@ export function formatMatchClock(seconds) {
 
 export function getHalfLabel(half) { return half === 1 ? '1ST' : '2ND'; }
 
+export function advanceRestartIdle(idle, elapsed) {
+  return idle + Math.min(Math.max(0, elapsed), .25);
+}
+
 export function createMatchStats() {
   return {
     shots: [0, 0],

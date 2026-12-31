@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { formationTarget, nearestPlayer, playerSeparationOffset, supportRunTarget } from '../src/systems/ai.js';
 import { predictBallAtX, restartKickVelocity, sweepBallAtX } from '../src/systems/ball-physics.js';
-import { classifyBallExit, createMatchStats, isOffsideExemptRestart, isOffsidePosition, judgeFoul, nextShootoutSide, shootoutWinner } from '../src/systems/match-management.js';
+import { advanceRestartIdle, classifyBallExit, createMatchStats, isOffsideExemptRestart, isOffsidePosition, judgeFoul, nextShootoutSide, shootoutWinner } from '../src/systems/match-management.js';
 import { animateGoalCelebration } from '../src/systems/celebrations.js';
 import { advanceShotCharge, canCarryBall, joystickMovementInput, playerFacingDirection, playerFacingRotation } from '../src/systems/player-controls.js';
 
@@ -17,6 +17,12 @@ test('shot charge advances while held and clamps at full power', () => {
   assert.equal(advanceShotCharge(0, .5), .325);
   assert.equal(advanceShotCharge(.9, .5), 1);
   assert.equal(advanceShotCharge(.4, 0), .4);
+});
+
+test('restart auto-take timers ignore long frame stalls', () => {
+  assert.equal(advanceRestartIdle(0, .016), .016);
+  assert.equal(advanceRestartIdle(2, 10), 2.25);
+  assert.equal(advanceRestartIdle(2, -1), 2);
 });
 
 test('player visual facing follows movement direction and uses the model front axis', () => {

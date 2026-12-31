@@ -4,8 +4,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "serve": "python -m http.server 8000",
-    "test": "node --test"
+    "dev": "vite --host 127.0.0.1",
+    "serve": "vite --host 127.0.0.1 --port 8000",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test",
+    "test:e2e": "playwright test"
   },
-  "description": "Modular Three.js seven-a-side football game"
+  "description": "Modular Three.js seven-a-side football game",
+  "dependencies": {
+    "three": "0.160.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "vite": "^8.4.6"
+  }
 }

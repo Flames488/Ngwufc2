@@ -85,7 +85,9 @@ export function createCrowdAudio() {
   let gain = null;
   let source = null;
   let filter = null;
+  let enabled = true;
   function start() {
+    if (!enabled) return;
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
     if (!context) {
@@ -111,9 +113,16 @@ export function createCrowdAudio() {
   }
   function update(intensity) {
     if (!context || !gain || context.state !== 'running') return;
-    const target = .014 + Math.max(0, Math.min(1, intensity)) * .13;
+    const target = enabled ? .014 + Math.max(0, Math.min(1, intensity)) * .13 : 0;
     gain.gain.setTargetAtTime(target, context.currentTime, .18);
-    if (filter) filter.frequency.setTargetAtTime(430 + intensity * 360, context.currentTime, .25);
+    if (enabled && filter) filter.frequency.setTargetAtTime(430 + intensity * 360, context.currentTime, .25);
   }
-  return { start, update };
+  function setEnabled(value) {
+    enabled = Boolean(value);
+    if (!enabled && gain && context?.state === 'running') {
+      gain.gain.setTargetAtTime(0, context.currentTime, .08);
+    }
+    if (enabled) start();
+  }
+  return { start, update, setEnabled };
 }
