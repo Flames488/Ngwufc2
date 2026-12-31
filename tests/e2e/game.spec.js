@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 
 async function startMatch(page) {
-  await page.evaluate(() => document.getElementById('startMatch').click());
+  await page.evaluate(() => document.querySelector('[data-home-action="start"]').click());
+  await expect(page.locator('.teams')).toBeVisible();
+  await page.evaluate(() => document.getElementById('selectStart').click());
   await expect(page.locator('body')).toHaveClass(/match-active/);
 }
 
@@ -15,11 +17,16 @@ test('mobile HUD fits the pitch and places tactics above the action cluster', as
   const score = await page.locator('#scoreboard').boundingBox();
   const tactics = await page.locator('#tacticButton').boundingBox();
   const pass = await page.locator('#mobileActions [data-key="e"]').boundingBox();
+  const movement = await page.locator('#mobile').boundingBox();
+  const actionGroup = await page.locator('#mobileActions').boundingBox();
   expect(score.x).toBeLessThan(24);
   expect(tactics.x).toBeGreaterThan(736 * .55);
   expect(pass.x + pass.width).toBeLessThanOrEqual(736);
+  expect(actionGroup.x).toBeGreaterThan(movement.x + movement.width);
+  expect(actionGroup.x + actionGroup.width).toBeLessThanOrEqual(736);
+  expect(actionGroup.width).toBeLessThanOrEqual(210);
 
-  await page.locator('#settings').dispatchEvent('click');
+  await page.evaluate(() => document.querySelector('[data-home-action="settings"]').click());
   await expect(page.getByLabel('GRAPHICS QUALITY')).toBeVisible();
   const quality = page.getByLabel('GRAPHICS QUALITY');
   await quality.selectOption('low');
@@ -28,6 +35,39 @@ test('mobile HUD fits the pitch and places tactics above the action cluster', as
   await audio.dispatchEvent('click');
   await expect(page.getByRole('button', { name: 'OFF', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await page.locator('#settingsBack').dispatchEvent('click');
+});
+
+test('home menu matches the supplied NGWU FC screen and routes its active entries', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The reference home-screen layout is landscape.');
+  await page.goto('/');
+  await expect(page.locator('#panel.home-panel')).toBeVisible();
+  await expect(page.locator('.home-art')).toHaveAttribute('src', '/assets/ngwu-fc-home.jpg');
+  expect(await page.locator('.home-art').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('.home-nav [data-home-action]')).toHaveCount(6);
+
+  await page.evaluate(() => document.querySelector('[data-home-action="tournaments"]').click());
+  await expect(page.getByRole('heading', { name: 'TOURNAMENTS' })).toBeVisible();
+  await page.evaluate(() => document.getElementById('backMenu').click());
+
+  await page.evaluate(() => document.querySelector('[data-home-action="start"]').click());
+  await expect(page.locator('.teams')).toBeVisible();
+  await expect(page.locator('#panel')).not.toHaveClass(/home-panel/);
+});
+
+test('portrait home menu adapts to the phone viewport', async ({ page, isMobile }) => {
+  test.skip(!isMobile || test.info().project.name !== 'mobile-portrait-chromium', 'Portrait home layout only.');
+  await page.goto('/');
+  await expect(page.locator('#panel.home-panel')).toBeVisible();
+  await expect(page.locator('.home-art')).toBeVisible();
+  const layout = await page.evaluate(() => {
+    const nav = document.querySelector('.home-nav').getBoundingClientRect();
+    return { width: innerWidth, height: innerHeight, scrollWidth: document.documentElement.scrollWidth,
+      navTop: nav.top, navBottom: nav.bottom };
+  });
+  expect(layout.scrollWidth).toBeLessThanOrEqual(layout.width);
+  expect(layout.navTop).toBeGreaterThanOrEqual(0);
+  expect(layout.navBottom).toBeLessThanOrEqual(layout.height);
+  await expect(page.getByRole('button', { name: 'Start game' })).toBeVisible();
 });
 
 test('portrait phone HUD keeps the joystick and actions visible without horizontal overflow', async ({ page, isMobile }) => {
