@@ -70,6 +70,26 @@ test('portrait home menu adapts to the phone viewport', async ({ page, isMobile 
   await expect(page.getByRole('button', { name: 'Start game' })).toBeVisible();
 });
 
+test('settings screen groups preferences and controls in a readable compact panel', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.querySelector('[data-home-action="settings"]').click());
+  await expect(page.locator('#panel.settings-panel')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'SETTINGS' })).toBeVisible();
+  await expect(page.locator('.settings-card')).toHaveCount(2);
+  await expect(page.getByRole('heading', { name: 'MATCH CONTROLS' })).toBeVisible();
+  await expect(page.locator('.settings-key')).toHaveCount(4);
+
+  const layout = await page.evaluate(() => {
+    const panel = document.querySelector('#panel').getBoundingClientRect();
+    return { width: innerWidth, height: innerHeight, panelWidth: panel.width, panelHeight: panel.height };
+  });
+  expect(layout.panelWidth).toBeLessThanOrEqual(layout.width - 24);
+  expect(layout.panelHeight).toBeLessThanOrEqual(layout.height - 24);
+  await expect(page.getByLabel('GRAPHICS QUALITY')).toBeVisible();
+  await page.getByLabel('GRAPHICS QUALITY').selectOption('low');
+  await expect(page.getByLabel('GRAPHICS QUALITY')).toHaveValue('low');
+});
+
 test('portrait phone HUD keeps the joystick and actions visible without horizontal overflow', async ({ page, isMobile }) => {
   test.skip(!isMobile || test.info().project.name !== 'mobile-portrait-chromium', 'Portrait layout only.');
   await page.goto('/');

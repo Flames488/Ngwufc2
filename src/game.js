@@ -177,6 +177,11 @@ function updateCardUI(){
 }
 function scoreUI(){$('score').textContent=score[0]+' — '+score[1];$('homeName').textContent=teams[chosen].short;$('awayName').textContent=teams[opponent].short;$('homeBadge').textContent=teams[chosen].short.slice(0,1);$('awayBadge').textContent=teams[opponent].short.slice(0,1);$('homeBadge').style.backgroundColor='#'+teams[chosen].colour.toString(16).padStart(6,'0');$('awayBadge').style.backgroundColor='#'+teams[opponent].colour.toString(16).padStart(6,'0');$('homeName').style.color='#'+teams[chosen].colour.toString(16).padStart(6,'0');$('awayName').style.color='#'+teams[opponent].colour.toString(16).padStart(6,'0');updateCardUI()}
 function hideOverlay(){ $('overlay').style.display='none'}
+function resetPanelStyle(){
+ document.body.classList.remove('home-screen','settings-open');
+ $('panel').classList.remove('home-panel','settings-panel');
+ $('panel').removeAttribute('aria-labelledby');
+}
 function applyGraphicsQuality(quality){
  const settings=normalizeGameSettings({quality,crowdAudio:gameSettings.crowdAudio});
  gameSettings.quality=settings.quality;
@@ -189,7 +194,7 @@ function applyGraphicsQuality(quality){
  renderer.setSize(innerWidth,innerHeight);
 }
 function panelMenu(){
- phase='menu';pauseMode=false;document.body.classList.remove('match-active','shootout-active');document.body.classList.add('home-screen');$('overlay').style.display='grid';
+ phase='menu';pauseMode=false;resetPanelStyle();document.body.classList.remove('match-active','shootout-active');document.body.classList.add('home-screen');$('overlay').style.display='grid';
  const panel=$('panel');
  panel.classList.add('home-panel');
  panel.innerHTML=`<img class="home-art" src="/assets/ngwu-fc-home.jpg" alt="" aria-hidden="true"><nav class="home-nav" aria-label="Main menu"><button class="home-hotspot" data-home-action="start" type="button" aria-label="Start game"><span class="home-hotspot__copy"><b>START GAME</b><small>Jump into the action</small></span></button><button class="home-hotspot" data-home-action="tournaments" type="button" aria-label="Tournaments"><span class="home-hotspot__copy"><b>TOURNAMENTS</b><small>Compete for glory</small></span></button><button class="home-hotspot" data-home-action="team" type="button" aria-label="My team"><span class="home-hotspot__copy"><b>MY TEAM</b><small>Manage your squad</small></span></button><button class="home-hotspot" data-home-action="leaderboards" type="button" aria-label="Leaderboards"><span class="home-hotspot__copy"><b>LEADERBOARDS</b><small>See who's the best</small></span></button><button class="home-hotspot" data-home-action="rewards" type="button" aria-label="Rewards"><span class="home-hotspot__copy"><b>REWARDS</b><small>Claim your rewards</small></span></button><button class="home-hotspot" data-home-action="quit" type="button" aria-label="Quit game"><span class="home-hotspot__copy"><b>QUIT</b><small>Exit the game</small></span></button></nav><nav class="home-utility" aria-label="Player and game options"><button data-home-action="team" type="button" aria-label="Player profile and team"><span class="home-utility__icon" aria-hidden="true">♙</span><span class="home-utility__copy">PLAYER · LV. 1</span></button><button data-home-action="notifications" type="button" aria-label="Notifications"><span class="home-utility__icon" aria-hidden="true">♧</span><span class="home-utility__copy">NOTIFICATIONS</span></button><button data-home-action="settings" type="button" aria-label="Settings"><span class="home-utility__icon" aria-hidden="true">⚙</span><span class="home-utility__copy">SETTINGS</span></button><button class="home-footer-link" data-home-action="controls" type="button" aria-label="View keyboard controls"><span class="home-utility__copy">CONTROLS</span></button></nav>`;
@@ -209,19 +214,20 @@ function panelMenu(){
  });
 }
 function homeNotice(title,message){
- phase='menu';document.body.classList.remove('home-screen');$('panel').classList.remove('home-panel');
+ phase='menu';resetPanelStyle();
  $('overlay').style.display='grid';
  $('panel').innerHTML=`<div class="brand">NGWU FC · MATCH DAY</div><h1>${title}</h1><p class="muted">${message}</p><div class="actions"><button id="backMenu">BACK TO HOME</button></div>`;
  $('backMenu').onclick=panelMenu;
 }
 function controlsScreen(){
- phase='controls';document.body.classList.remove('home-screen');$('panel').classList.remove('home-panel');$('overlay').style.display='grid';
+ phase='controls';resetPanelStyle();$('overlay').style.display='grid';
  $('panel').innerHTML=`<div class="brand">NGWU FC · MATCH MANUAL</div><h1>CONTROLS</h1><p class="muted"><b>WASD</b> movement · <b>SHIFT</b> sprint · <b>E</b> pass · <b>Q</b> through ball · <b>Hold SPACE</b> charge / release shoot · <b>H</b> header · <b>F</b> skill · <b>C</b> slide tackle · <b>X</b> call support · <b>T</b> change tactic · <b>TAB</b> switch to the nearest teammate · tap a player or minimap dot to select · <b>ESC</b> pause · <b>R</b> restart. In a shootout, use <b>A/D</b> to aim left/right, <b>W/S</b> to aim high/low, then hold/release <b>SPACE</b>. Star ability: <b>G</b>.</p><div class="actions"><button id="back">BACK TO HOME</button></div>`;
  $('back').onclick=panelMenu;
 }
 function settingsScreen(){
- phase='settings';document.body.classList.remove('home-screen');$('panel').classList.remove('home-panel');$('overlay').style.display='grid';
- $('panel').innerHTML=`<div class="brand">STRIKE 27 · OPTIONS</div><h1>SETTINGS</h1><p class="muted">Choose a rendering preset to balance image detail and frame rate on your device. Changes apply immediately.</p><label class="setting-row" for="qualitySelect"><span><b>GRAPHICS QUALITY</b><small>Low reduces rendering resolution and disables shadows.</small></span><select id="qualitySelect"><option value="low">LOW · PERFORMANCE</option><option value="balanced">BALANCED · RECOMMENDED</option><option value="high">HIGH · DETAIL</option></select></label><div class="setting-row"><span><b>STADIUM CROWD AUDIO</b><small>Procedural stadium ambience that reacts to match play.</small></span><button id="crowdAudioToggle" class="secondary" type="button" aria-pressed="${gameSettings.crowdAudio}">${gameSettings.crowdAudio?'ON':'OFF'}</button></div><p class="muted">Controls: WASD / joystick to move · E / PASS to pass · hold SPACE / SHOOT to charge, release to fire · C / TACKLE to challenge. Touch controls are enabled automatically on touch screens.</p><div class="actions"><button id="settingsBack">BACK</button></div>`;
+ phase='settings';resetPanelStyle();document.body.classList.add('settings-open');$('overlay').style.display='grid';
+ const panel=$('panel');panel.classList.add('settings-panel');panel.setAttribute('aria-labelledby','settingsHeading');
+ panel.innerHTML=`<div class="settings-kicker"><span aria-hidden="true"></span> GAME PREFERENCES</div><header class="settings-heading"><div><h1 id="settingsHeading">SETTINGS</h1><p>Make the match feel right for your setup.</p></div><span class="settings-applied"><i aria-hidden="true"></i> CHANGES APPLY INSTANTLY</span></header><div class="settings-grid"><section class="settings-card"><div class="settings-card-head"><span class="settings-icon" aria-hidden="true">◈</span><div><h2>VISUALS &amp; PERFORMANCE</h2><p>Choose the right balance for your device.</p></div></div><label class="quality-field" for="qualitySelect"><span>GRAPHICS QUALITY</span><select id="qualitySelect"><option value="low">LOW · PERFORMANCE</option><option value="balanced">BALANCED · RECOMMENDED</option><option value="high">HIGH · DETAIL</option></select></label></section><section class="settings-card"><div class="settings-card-head"><span class="settings-icon audio" aria-hidden="true">♫</span><div><h2>STADIUM AUDIO</h2><p>Set the crowd atmosphere for your match.</p></div></div><div class="settings-toggle"><div><b>CROWD SOUND</b><small>Procedural stadium ambience</small></div><button id="crowdAudioToggle" class="settings-switch" type="button" aria-pressed="${gameSettings.crowdAudio}">${gameSettings.crowdAudio?'ON':'OFF'}</button></div></section></div><section class="settings-controls" aria-labelledby="matchControlsHeading"><div class="settings-controls-head"><div><h2 id="matchControlsHeading">MATCH CONTROLS</h2><p>Quick reference while you play</p></div><span>KEYBOARD + TOUCH</span></div><div class="settings-keys"><div class="settings-key"><kbd>WASD</kbd><span>MOVE</span></div><div class="settings-key"><kbd>E</kbd><span>PASS</span></div><div class="settings-key"><kbd>SPACE</kbd><span>SHOOT</span></div><div class="settings-key"><kbd>C</kbd><span>TACKLE</span></div></div></section><footer class="settings-footer"><span>Settings take effect immediately.</span><button id="settingsBack" type="button">DONE <span aria-hidden="true">→</span></button></footer>`;
  $('qualitySelect').value=gameSettings.quality;
  $('qualitySelect').addEventListener('change',event=>applyGraphicsQuality(event.currentTarget.value));
  $('crowdAudioToggle').addEventListener('click',()=>{
@@ -233,7 +239,7 @@ function settingsScreen(){
  $('settingsBack').onclick=panelMenu;
 }
 function teamScreen(){
- phase='select';document.body.classList.remove('home-screen');$('panel').classList.remove('home-panel');$('overlay').style.display='grid';
+ phase='select';resetPanelStyle();$('overlay').style.display='grid';
  const rows=rosterRows(teams[chosen]);
  $('panel').innerHTML=`<div class="brand">CHOOSE YOUR SIDE</div><h1>CLUB SELECT</h1><p class="muted">Choose a club and match format. Player roles and overall ratings are shown for your starting seven.</p><div class="teams">${teams.map((t,i)=>`<div class="teamcard ${i===chosen?'selected':''}" data-team="${i}"><div class="badge" style="background:#${t.colour.toString(16).padStart(6,'0')}">${t.short.slice(0,1)}</div><strong>${t.name} · ${teamAverage(t)} OVR</strong><small>STAR: ${t.star}<br>${t.ability}<br>${t.desc}<br>Identity: ${t.style}</small></div>`).join('')}</div><div class="mode-picker"><button data-mode="kickoff" class="${activeMode==='kickoff'?'selected':''}">KICK OFF MATCH</button><button class="secondary ${activeMode==='shootout'?'selected':''}" data-mode="shootout">PENALTY SHOOTOUT</button></div><div class="lineup-card"><div class="lineup-head"><span>${teams[chosen].short} · STARTING 7</span><span>AVG ${teamAverage(teams[chosen])} OVR</span></div><div class="lineup-grid">${rows.map(row=>`<div class="lineup-row"><span><small>${row.role}</small> ${row.name}</span><b>${row.rating}</b></div>`).join('')}</div></div><div class="actions"><button id="selectStart">CONFIRM & PLAY</button><button class="secondary" id="backMenu">BACK</button></div>`;
  document.querySelectorAll('[data-team]').forEach(el=>el.onclick=()=>{chosen=+el.dataset.team;opponent=(chosen+1)%4;teamScreen()});
