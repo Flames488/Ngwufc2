@@ -9,6 +9,7 @@ import { advanceRestartIdle, formatMatchClock, getHalfLabel, createMatchStats, c
 import { animateGoalCelebration } from './systems/celebrations.js';
 import { addStadiumDetails } from './systems/stadium.js';
 import { graphicsPixelRatio, normalizeGameSettings } from './systems/settings.js';
+import { loadFootballer, attachFootballer, updatePlayerAnimation, playPlayerAction, releaseFootballer, setPlayerDetail } from './systems/player-animation.js';
 const $=id=>document.getElementById(id), root=$('game');
 const teams=[
 {name:'NOVA FC',short:'NOVA',colour:0x18bde8,trim:0xf4f7fb,star:'KAI STORM',ability:'THUNDER STRIKE',desc:'A charged shot with a temporary power boost.',style:'Fast counter-attacks',ratings:[89,82,80,79,84,81,77]},
@@ -142,7 +143,7 @@ const aimReticle=new THREE.Group();
 const reticleRing=new THREE.Mesh(new THREE.TorusGeometry(.34,.045,6,24),new THREE.MeshBasicMaterial({color:0xb7f36b,depthTest:false}));
 reticleRing.rotation.y=Math.PI/2;aimReticle.add(reticleRing);aimReticle.visible=false;scene.add(aimReticle);
 const formation=[[-26,0],[-20,-13],[-20,0],[-20,13],[-8,-9],[-8,9]];
-function setupTeams(){for(const oldPlayer of players){scene.remove(oldPlayer.g);oldPlayer.g.traverse(node=>{if(node.geometry)node.geometry.dispose();if(node.material){if(Array.isArray(node.material))node.material.forEach(m=>m.dispose());else node.material.dispose()}})}players.length=0;teamA.length=0;teamB.length=0;keepers.length=0;let A=teams[chosen],B=teams[opponent];for(let i=0;i<6;i++){let [x,z]=formation[i];teamA.push(makePlayer(A,i,x,z,false,0));teamB.push(makePlayer(B,i,-x,-z,false,1))}keepers.push(makePlayer({...A,colour:0xf2c84b,trim:0x20252c},7,-31,0,true,0),makePlayer({...B,colour:0x36c984,trim:0x102c25},7,31,0,true,1))}
+function setupTeams(){for(const oldPlayer of players){releaseFootballer(oldPlayer);scene.remove(oldPlayer.g);oldPlayer.g.traverse(node=>{if(node.geometry)node.geometry.dispose();if(node.material){if(Array.isArray(node.material))node.material.forEach(m=>m.dispose());else node.material.dispose()}})}players.length=0;teamA.length=0;teamB.length=0;keepers.length=0;let A=teams[chosen],B=teams[opponent];for(let i=0;i<6;i++){let [x,z]=formation[i];teamA.push(makePlayer(A,i,x,z,false,0));teamB.push(makePlayer(B,i,-x,-z,false,1))}keepers.push(makePlayer({...A,colour:0xf2c84b,trim:0x20252c},7,-31,0,true,0),makePlayer({...B,colour:0x36c984,trim:0x102c25},7,31,0,true,1));loadFootballer().then(asset=>{for(const player of players)attachFootballer(player,asset)}).catch(error=>console.warn('Footballer asset unavailable; using procedural players',error))}
 let user=null,controlled=0,score=[0,0],clock=120,half=1,phase='menu',shotCharge=0,spaceHeld=false,ballVel=new THREE.Vector3(),ballReleaseTime=0,lastTouch=0,lastTouchPlayer=null,offsideCandidates=new Set(),offsideSide=null,stamina=100,abilityCool=0,abilityTime=0,toastTime=0,celebrateTime=0,celebrationTime=0,celebrationElapsed=0,celebrationScorer=null,celebrationOrigin=null,replayTime=0,stats=createMatchStats(),eventText='',replayBuffer=[],replayFrames=[],replayAccumulator=0,replayIndex=0;
 let pauseMode=false,pausedPhase='play';
 let kickoffSide=0,kickoffIdle=0,restartKind='',restartSide=0,restartIdle=0,replayKickoffSide=1,setPieceHold=0;
@@ -228,6 +229,7 @@ function settingsScreen(){
  phase='settings';resetPanelStyle();document.body.classList.add('settings-open');$('overlay').style.display='grid';
  const panel=$('panel');panel.classList.add('settings-panel');panel.setAttribute('aria-labelledby','settingsHeading');
  panel.innerHTML=`<div class="settings-kicker"><span aria-hidden="true"></span> GAME PREFERENCES</div><header class="settings-heading"><div><h1 id="settingsHeading">SETTINGS</h1><p>Make the match feel right for your setup.</p></div><span class="settings-applied"><i aria-hidden="true"></i> CHANGES APPLY INSTANTLY</span></header><div class="settings-grid"><section class="settings-card"><div class="settings-card-head"><span class="settings-icon" aria-hidden="true">◈</span><div><h2>VISUALS &amp; PERFORMANCE</h2><p>Choose the right balance for your device.</p></div></div><label class="quality-field" for="qualitySelect"><span>GRAPHICS QUALITY</span><select id="qualitySelect"><option value="low">LOW · PERFORMANCE</option><option value="balanced">BALANCED · RECOMMENDED</option><option value="high">HIGH · DETAIL</option></select></label></section><section class="settings-card"><div class="settings-card-head"><span class="settings-icon audio" aria-hidden="true">♫</span><div><h2>STADIUM AUDIO</h2><p>Set the crowd atmosphere for your match.</p></div></div><div class="settings-toggle"><div><b>CROWD SOUND</b><small>Procedural stadium ambience</small></div><button id="crowdAudioToggle" class="settings-switch" type="button" aria-pressed="${gameSettings.crowdAudio}">${gameSettings.crowdAudio?'ON':'OFF'}</button></div></section></div><section class="settings-controls" aria-labelledby="matchControlsHeading"><div class="settings-controls-head"><div><h2 id="matchControlsHeading">MATCH CONTROLS</h2><p>Quick reference while you play</p></div><span>KEYBOARD + TOUCH</span></div><div class="settings-keys"><div class="settings-key"><kbd>WASD</kbd><span>MOVE</span></div><div class="settings-key"><kbd>E</kbd><span>PASS</span></div><div class="settings-key"><kbd>SPACE</kbd><span>SHOOT</span></div><div class="settings-key"><kbd>C</kbd><span>TACKLE</span></div></div></section><footer class="settings-footer"><span>Settings take effect immediately.</span><button id="settingsBack" type="button">DONE <span aria-hidden="true">→</span></button></footer>`;
+ $('qualitySelect').add(new Option('ULTRA · MAXIMUM','ultra'));
  $('qualitySelect').value=gameSettings.quality;
  $('qualitySelect').addEventListener('change',event=>applyGraphicsQuality(event.currentTarget.value));
  $('crowdAudioToggle').addEventListener('click',()=>{
@@ -321,6 +323,7 @@ function move(p,dir,speed,dt){
  animatePlayer(p,dt,speed);
 }
 function animatePlayer(p,dt,speed){
+ if(updatePlayerAnimation(p,dt,speed)){p.g.position.y=0;return}
  if(!p.legs||!p.arms)return;
  p.animPhase+=dt*(speed>.2?Math.min(15,5+speed*1.15):2);
  const moving=Math.min(1,speed/5),swing=Math.sin(p.animPhase)*.65*moving;
@@ -457,6 +460,7 @@ function pass(through=false){
  markOffsideCandidates(user.side,user,takingSetPiece&&isOffsideExemptRestart(setPieceKind));
  ballReleaseTime=.38;
  lastTouch=user.side;lastTouchPlayer=user;stats.passes[user.side]++;
+  playPlayerAction(user,'pass');
  if(takingSetPiece)phase='play';
  announce(setPieceKind==='CORNER'&&takingSetPiece?'CORNER CROSS · ATTACK THE BALL'
   :setPieceKind==='THROW-IN'&&takingSetPiece?'THROW-IN · ATTACK THE BALL'
@@ -485,6 +489,7 @@ function shoot(){
  ballVel.copy(dir.multiplyScalar(power));ballVel.y=2+charge*3;
  ballReleaseTime=.38;
  lastTouch=user.side;lastTouchPlayer=user;stats.shots[user.side]++;shotCharge=0;
+  playPlayerAction(user,'shoot');
  if(takingRestart)phase='play';
  $('fill').style.width='0%';announce('SHOT!',.8)
 }
@@ -589,6 +594,7 @@ function performHeader(player,manual=true){
  ballVel.set(velocity.x,velocity.y,velocity.z);
  ballReleaseTime=.38;
  player.jumpTime=.5;player.headerCooldown=.9;if(!manual)player.aiActionCooldown=1;
+  playPlayerAction(player,'header',.5);
  lastTouch=player.side;lastTouchPlayer=player;
  if(direction.x*attackSign>.55&&player.g.position.x*attackSign>8)stats.shots[player.side]++;
  announce(manual?'HEADER!':'AI HEADER',.9);
@@ -600,7 +606,7 @@ function selectPlayer(player,manual=true){
  user.velocity ||= new THREE.Vector3();
  syncSelectedPlayerHUD();
  if(manual)manualControlUntil=performance.now()+1600;
- announce((manual?'CONTROL: ':'AUTO CONTROL: ')+$('playerName').textContent,.65);
+ if(manual||toastTime<=0)announce((manual?'CONTROL: ':'AUTO CONTROL: ')+$('playerName').textContent,.65);
 }
 function updateTacticButton(){
  const tactic=tactics[tacticIndex];
@@ -679,6 +685,7 @@ function performTackle(){
  if(!user)return;
  if(phase!=='play'){announce('WAIT FOR PLAY TO START',.8);return}
  user.slide=.65;
+  playPlayerAction(user,'tackle',.65);
  announce('SLIDING TACKLE',.65);
  const userFacing=playerFacingDirection(user.g.rotation.y),facing=new THREE.Vector3(userFacing.x,0,userFacing.z);
  move(user,facing,4.6,.14);
@@ -856,6 +863,7 @@ function goalScored(side){
  celebrationOrigin=celebrationScorer?.g.position.clone()||ball.position.clone();
  const scorerName=celebrationScorer?(celebrationScorer.index===0?(side===0?teams[chosen].star:teams[opponent].star):`${side===0?teams[chosen].short:teams[opponent].short} ${celebrationScorer.index+10}`):(side===0?teams[chosen].star:teams[opponent].star);
  stats.goals[side].push(scorerName);phase='celebration';celebrationTime=2.8;celebrationElapsed=0;
+  playPlayerAction(celebrationScorer,'celebrate',2.7);
  replayFrames=replayBuffer.slice(-24);replayIndex=0;replayTime=2.4;ballVel.set(0,0,0);
  announce(`GOAL! ${scorerName} · CELEBRATION`,2.8);
  scoringTeam.forEach(player=>player.velocity?.set(0,0,0));
@@ -1007,6 +1015,7 @@ function handleGoalkeeperSave(previousPosition){
   ballVel.z=clamp((z-keeper.g.position.z)*4+keeper.diveDirection*1.2,-10,10);
   ballVel.y=Math.max(.8,Math.abs(ballVel.y)*.32);
   stats.saves[keeper.side]++;lastTouch=keeper.side;lastTouchPlayer=keeper;
+  playPlayerAction(keeper,diving?'dive':'catch',.5);
   keeper.diveTime=Math.max(keeper.diveTime,.38);
   keeper.diveDirection=Math.sign(z-keeper.g.position.z)||goalDirection;
   announce('DIVING SAVE!',.9);
@@ -1066,7 +1075,7 @@ if(keys[' ']&&spaceHeld){shotCharge=advanceShotCharge(shotCharge,dt);$('fill').s
 let dx=(keys.d?1:0)-(keys.a?1:0),dz=(keys.s?1:0)-(keys.w?1:0);if(Math.abs(joyX)+Math.abs(joyY)>.08){const joystickInput=joystickMovementInput(joyX,joyY);dx=joystickInput.x;dz=joystickInput.z}let sprint=!!keys.shift&&stamina>0&&(Math.abs(dx)+Math.abs(dz)>.08);if(sprint)stamina=Math.max(0,stamina-dt*19);else stamina=Math.min(100,stamina+dt*10);user.stamina=stamina;moveControlledPlayer(dx,dz,sprint,dt);if(abilityCool>0)abilityCool-=dt;if(abilityTime>0)abilityTime-=dt;$('stamina').textContent=Math.round(stamina)+'%';$('staminaFill').style.width=stamina+'%';$('cooldown').textContent=abilityCool<=0?'READY':Math.ceil(abilityCool)+'s';$('abilityName').textContent=teams[chosen].ability;
 separatePlayers(dt);
 if(!checkOffsideInvolvement()){
-let userHasBall=canCarryBall(user.g.position.distanceTo(ball.position),ball.position.y,ballReleaseTime);
+let userHasBall=canCarryBall(user.g.position.distanceTo(ball.position),ball.position.y,ballReleaseTime);user.dribbling=userHasBall;
 if(userHasBall){const f=playerFacingDirection(user.g.rotation.y);ball.position.x=user.g.position.x+f.x*.78;ball.position.z=user.g.position.z+f.z*.78;ballVel.x=user.velocity.x*.22;ballVel.z=user.velocity.z*.22;lastTouch=user.side;lastTouchPlayer=user}
 updateAI(dt);separatePlayers(dt);updatePlayerActionAnimations(dt);
 if(userHasBall&&phase==='play'){const f=playerFacingDirection(user.g.rotation.y);ball.position.x=user.g.position.x+f.x*.78;ball.position.z=user.g.position.z+f.z*.78;ballVel.x=user.velocity.x*.22;ballVel.z=user.velocity.z*.22;lastTouch=user.side;lastTouchPlayer=user}
@@ -1099,7 +1108,11 @@ function cameraUpdate(dt){followMatchCamera(camera,THREE,ball,user,dt,phase==='c
 let last=performance.now();
 function frame(now){
  requestAnimationFrame(frame);let elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.04);last=now;
+  const detailLimit={low:0,balanced:4,high:9,ultra:14}[gameSettings.quality]??4;
+  const detailed=new Set([...players].sort((a,b)=>a.g.position.distanceToSquared(ball.position)-b.g.position.distanceToSquared(ball.position)).slice(0,detailLimit));
+  for(const player of players)setPlayerDetail(player,detailed.has(player),gameSettings.quality==='high'||gameSettings.quality==='ultra');
  if(phase==='play'||phase==='kickoff'||phase==='celebration'||phase==='replay'||phase==='restart'||phase==='shootout')tick(dt,elapsed);
+  if(phase==='celebration'&&celebrationScorer)updatePlayerAnimation(celebrationScorer,dt,0);
  if(phase==='play')maybeAutoSwitch(dt);
  if(user){cameraUpdate(dt);selectionMarker.position.copy(user.g.position);selectionMarker.visible=true;for(const p of players)if(p.selectionRing)p.selectionRing.visible=(p===user)}
  const bounceHeight=Math.max(0,ball.position.y-.43);
@@ -1108,5 +1121,6 @@ function frame(now){
  ballShadowMaterial.opacity=.28/(1+bounceHeight*.8);
  drawMinimap();renderer.render(scene,camera)
 }
+window.__strikeProfile=()=>{const materials=new Set(),textures=new Set(),geometries=new Set();for(const p of players)p.g.traverse(n=>{if(!n.isMesh)return;geometries.add(n.geometry);for(const m of (Array.isArray(n.material)?n.material:[n.material])){materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v)}});return {render:{...renderer.info.render},memory:{...renderer.info.memory},sceneResources:{materials:materials.size,textures:textures.size,geometries:geometries.size},quality:gameSettings.quality,rigged:players.filter(p=>p.rig?.model.visible).length,players:players.length,selectedAction:user?.rig?.current?.getClip().name,availableActions:user?.rig?Object.keys(user.rig.actions):[]}};
 function init(){chosen=0;opponent=1;setupTeams();resetPositions();scoreUI();panelMenu();updateTacticButton();updateSupportButton();updateShootoutFireButton();camera.position.set(-20,24,32);camera.lookAt(0,0,0);requestAnimationFrame(frame)}
 init();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});

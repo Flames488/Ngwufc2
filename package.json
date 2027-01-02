@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test",
-    "test:e2e": "playwright test"
+    "test:e2e": "node scripts/run-e2e.mjs test"
   },
   "description": "Modular Three.js seven-a-side football game",
   "dependencies": {
